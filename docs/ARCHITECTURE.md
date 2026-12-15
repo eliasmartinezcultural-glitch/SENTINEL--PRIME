@@ -17,8 +17,8 @@ SENTINEL PRIME is the engineering control plane, not a generic chatbot and not a
 
 ## Autonomy ladder
 
-- **Stage 0 — Inventory:** read-only discovery and reporting. Implemented first.
-- **Stage 1 — Diagnostics:** source inspection, build/test runs, broken-link and accessibility reports.
+- **Stage 0 — Inventory:** read-only discovery and reporting. Implemented and manually verified.
+- **Stage 1 — Static diagnostics:** repository-tree, common configuration and bounded HTML heuristic checks. Implemented; must be executed and reviewed before treating findings as validated. Build/test, browser, deployed-link and full accessibility checks are not yet implemented.
 - **Stage 2 — Assisted engineering:** generate isolated branch changes and draft pull requests.
 - **Stage 3 — Guarded autonomy:** automatically merge only low-risk changes when all required checks pass and the repository has explicit opt-in.
 - **Stage 4 — Product creation:** create new sites/tools in separate repositories after a documented need, owner, audience, hosting plan, privacy review and maintenance plan are verified.
@@ -39,7 +39,7 @@ A version is not "better" merely because it has more code, more animations or mo
 
 ## Permissions and secrets
 
-The first workflow is read-only. For the current audit, use a fine-grained personal access token restricted to the selected repositories, with Contents: read and Metadata: read. A GitHub App user-access-token flow is the preferred long-term integration once implemented. Later PR automation requires Contents: write and Pull requests: write only on explicitly opted-in repositories. Avoid classic personal access tokens.
+The inventory and static-diagnostics workflows are read-only. For the current audit, use a fine-grained personal access token restricted to the selected repositories, with Contents: read and Metadata: read. A GitHub App user-access-token flow is the preferred long-term integration once implemented. Later PR automation requires Contents: write and Pull requests: write only on explicitly opted-in repositories. Avoid classic personal access tokens.
 
 An AI provider key is required only for the future reasoning/coding layer. Store it as an Actions secret, never in source code or logs. Set spending limits and per-run budgets before enabling it.
 
