@@ -7,7 +7,8 @@ const headers = {
   "X-GitHub-Api-Version": "2022-11-28",
   "User-Agent": "SENTINEL-PRIME-Portfolio-Audit"
 };
-if (token) headers.Authorization = `Bearer ${token}`;
+if (!token) throw new Error("Missing SENTINEL_GITHUB_TOKEN. Add it as an Actions secret with repository metadata and contents read access.");
+headers.Authorization = `Bearer ${token}`;
 
 async function github(path) {
   const response = await fetch(`https://api.github.com${path}`, { headers });
@@ -33,8 +34,8 @@ async function mapLimit(items, limit, worker) {
 
 const repositories = [];
 for (let page = 1; ; page++) {
-  const batch = await github(`/users/${owner}/repos?type=owner&sort=updated&per_page=100&page=${page}`);
-  repositories.push(...batch);
+  const batch = await github(`/user/repos?visibility=all&affiliation=owner&sort=updated&per_page=100&page=${page}`);
+  repositories.push(...batch.filter(repo => repo.owner?.login?.toLowerCase() === owner.toLowerCase()));
   if (batch.length < 100) break;
 }
 
