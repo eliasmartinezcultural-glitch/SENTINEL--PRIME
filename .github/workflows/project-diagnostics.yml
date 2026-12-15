@@ -30,7 +30,7 @@ jobs:
       - name: Diagnose owned repositories
         env:
           SENTINEL_OWNER: eliasmartinezcultural-glitch
-          SENTINEL_GITHUB_TOKEN: \${{ secrets.SENTINEL_GITHUB_TOKEN }}
+          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
         run: node scripts/diagnose.mjs
 
       - name: Upload diagnostic reports
