@@ -1,0 +1,42 @@
+name: Project diagnostics
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-project-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnostics:
+    name: Read-only project diagnostics
+    environment: sentinel
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout SENTINEL PRIME
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Diagnose owned repositories
+        env:
+          SENTINEL_OWNER: eliasmartinezcultural-glitch
+          SENTINEL_GITHUB_TOKEN: \${{ secrets.SENTINEL_GITHUB_TOKEN }}
+        run: node scripts/diagnose.mjs
+
+      - name: Upload diagnostic reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-project-diagnostics
+          path: sentinel-report/
+          if-no-files-found: error
+          retention-days: 30
