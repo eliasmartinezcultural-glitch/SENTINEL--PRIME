@@ -27,7 +27,7 @@ SENTINEL PRIME is the central control plane for discovering, understanding, audi
 
 ## Current operating stage
 
-Stage 0 inventory is operational. Stage 1 adds read-only static diagnostics across repository trees, common configuration and a bounded sample of HTML files. It does not execute builds, run browser tests or modify monitored repositories. Assisted engineering and pull-request creation remain disabled until diagnostics, test coverage and quality gates are validated.
+Stage 0 inventory and Stage 1 static diagnostics are operational. The diagnostics workflow now adds a read-only triage layer with architecture hypotheses, confidence labels, transparent priority scoring and suggested next checks. A report validator checks counts, severities, duplicates and archived-project safeguards before artifacts are uploaded. No monitored repository is modified; builds, browser tests and assisted engineering remain future stages.
 
 ## Cloud operation
 
@@ -57,4 +57,4 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 
 ## Status
 
-**Stages 0–1 — read-only inventory and static diagnostics.** No monitored repository is modified; no automated fixes or deployments are enabled.
+**Stages 0–1 — read-only inventory, static diagnostics and portfolio triage.** No monitored repository is modified; no automated fixes or deployments are enabled.
