@@ -29,7 +29,7 @@ jobs:
       - name: Scan owned repositories
         env:
           SENTINEL_OWNER: eliasmartinezcultural-glitch
-          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
         run: node scripts/audit.mjs
 
       - name: Upload audit report
