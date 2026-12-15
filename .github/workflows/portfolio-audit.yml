@@ -1,0 +1,41 @@
+name: Portfolio audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-portfolio-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Read-only repository inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout SENTINEL PRIME
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Scan owned repositories
+        env:
+          SENTINEL_OWNER: eliasmartinezcultural-glitch
+          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/audit.mjs
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-portfolio-audit
+          path: sentinel-report/
+          if-no-files-found: error
+          retention-days: 30
