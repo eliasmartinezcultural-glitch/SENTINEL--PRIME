@@ -33,6 +33,12 @@ jobs:
           SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
         run: node scripts/diagnose.mjs
 
+      - name: Build portfolio triage
+        run: node scripts/triage.mjs
+
+      - name: Validate generated reports
+        run: node scripts/validate-reports.mjs
+
       - name: Upload diagnostic reports
         uses: actions/upload-artifact@v4
         with:
