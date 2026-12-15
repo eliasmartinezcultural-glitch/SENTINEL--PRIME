@@ -72,7 +72,7 @@ const results = await mapLimit(targets, 4, async repo => {
   const entries = treeData.tree || [];
   const paths = entries.filter(item => item.type === "blob").map(item => item.path);
   const rootNames = paths.filter(path => !path.includes("/"));
-  const htmlFiles = paths.filter(path => /\.html?$/i.test(path) && !/(^|\/)(vendor|node_modules|dist|build)\//i.test(path)).slice(0, 4);
+  const htmlFiles = paths.filter(path => /\.html?$/i.test(path) && !/(^|\/)(vendor|node_modules|dist|build|chrome-extension|browser-extension|extension)\//i.test(path) && !/(^|\/)(offscreen|background|service-worker)\.html$/i.test(path)).slice(0, 4);
   const packagePath = paths.includes("package.json") ? "package.json" : null;
   const readme = paths.find(path => /^readme(?:\.|$)/i.test(path));
   const workflows = paths.filter(path => path.startsWith(".github/workflows/") && /\.(yml|yaml)$/i.test(path));
