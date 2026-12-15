@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "owner": "eliasmartinezcultural-glitch",
+  "sentinel_repository": "SENTINEL--PRIME",
+  "scope": "all-owned-repositories",
+  "schedule_hours": 6,
+  "policies": {
+    "read_only_audit_initially": true,
+    "never_write_directly_to_main": true,
+    "require_branch_and_pull_request": true,
+    "require_tests_before_merge": true,
+    "preserve_last_known_good": true,
+    "no_destructive_changes_without_human_approval": true,
+    "preserve_project_boundaries": true,
+    "report_facts_and_hypotheses_separately": true
+  },
+  "local_priority": {
+    "territory": "San Patricio del Chañar, Neuquén, Argentina",
+    "themes": [
+      "servicios e instituciones",
+      "producción rural y agroalimentaria",
+      "historia y cultura local",
+      "turismo y patrimonio",
+      "educación y accesibilidad",
+      "conectividad e inclusión digital",
+      "ambiente y territorio"
+    ],
+    "excluded_assumptions": [
+      "No asumir demanda sin evidencia",
+      "No inventar estadísticas, contactos ni fuentes",
+      "No convertir automáticamente toda necesidad en un producto"
+    ]
+  },
+  "future_autonomy": {
+    "enabled": false,
+    "required_secrets": [
+      "SENTINEL_GITHUB_TOKEN",
+      "OPENAI_API_KEY"
+    ],
+    "activation_requires": "Implement and validate isolated-branch agent, tests, permissions and rollback gates before enabling autonomous pull-request creation."
+  }
+}
