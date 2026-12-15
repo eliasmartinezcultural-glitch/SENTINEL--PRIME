@@ -35,7 +35,7 @@ The intended runtime is GitHub Actions. No local installation or download is req
 
 ## Initial setup
 
-1. In repository Settings → Secrets and variables → Actions, add `SENTINEL_GITHUB_TOKEN` with access only to the repositories Sentinel must inspect. Prefer a GitHub App installation token over a long-lived personal token.
+1. In repository Settings → Secrets and variables → Actions, add `SENTINEL_GITHUB_TOKEN` with access only to the repositories Sentinel must inspect. For this initial workflow, use a fine-grained personal access token restricted to the selected repositories; a GitHub App user-access-token flow can replace it after that integration is implemented.
 2. Enable GitHub Actions for this repository.
 3. Run the workflow **Portfolio audit** manually once, then allow its schedule to run.
 4. Review the generated report artifact.
