@@ -39,7 +39,7 @@ A version is not "better" merely because it has more code, more animations or mo
 
 ## Permissions and secrets
 
-The first workflow is read-only. For cross-repository access, use a GitHub App installed only on the owner's selected repositories, with Contents: read and Metadata: read for auditing. Later PR automation requires Contents: write and Pull requests: write on explicitly opted-in repositories. Avoid broad classic personal access tokens.
+The first workflow is read-only. For the current audit, use a fine-grained personal access token restricted to the selected repositories, with Contents: read and Metadata: read. A GitHub App user-access-token flow is the preferred long-term integration once implemented. Later PR automation requires Contents: write and Pull requests: write only on explicitly opted-in repositories. Avoid classic personal access tokens.
 
 An AI provider key is required only for the future reasoning/coding layer. Store it as an Actions secret, never in source code or logs. Set spending limits and per-run budgets before enabling it.
 
