@@ -15,6 +15,7 @@ concurrency:
 jobs:
   audit:
     name: Read-only repository inventory
+    environment: sentinel
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
