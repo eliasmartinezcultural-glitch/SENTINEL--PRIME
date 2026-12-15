@@ -10,8 +10,8 @@ En GitHub:
 
 1. Abrir **Settings → Secrets and variables → Actions** en SENTINEL PRIME.
 2. Crear el secret **SENTINEL_GITHUB_TOKEN**.
-3. Preferencia: utilizar una GitHub App instalada únicamente en los repositorios que Sentinel debe supervisar, con permisos mínimos de lectura: Metadata y Contents.
-4. Si se utiliza un fine-grained personal access token temporal, limitarlo a los repositorios propios seleccionados y conceder únicamente Metadata: read y Contents: read. No usar un token classic ni pegar credenciales en conversaciones, archivos o logs.
+3. Para esta primera versión, utilizar un fine-grained personal access token limitado a los repositorios seleccionados. Permisos: Metadata: read y Contents: read. La integración con GitHub App se incorporará cuando el flujo de autenticación esté implementado y probado.
+4. No utilizar un token classic ni pegar credenciales en conversaciones, archivos o logs.
 5. En **Actions**, comprobar que los workflows estén habilitados.
 6. Abrir **Actions → Portfolio audit → Run workflow**.
 
