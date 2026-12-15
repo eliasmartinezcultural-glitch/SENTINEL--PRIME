@@ -27,7 +27,7 @@ SENTINEL PRIME is the central control plane for discovering, understanding, audi
 
 ## Current operating stage
 
-The initial repository is being bootstrapped. The first automation layer is a scheduled, read-only portfolio audit. Autonomous code generation and pull-request creation are subsequent stages and require explicit credentials, test coverage and quality gates.
+Stage 0 inventory is operational. Stage 1 adds read-only static diagnostics across repository trees, common configuration and a bounded sample of HTML files. It does not execute builds, run browser tests or modify monitored repositories. Assisted engineering and pull-request creation remain disabled until diagnostics, test coverage and quality gates are validated.
 
 ## Cloud operation
 
@@ -40,7 +40,7 @@ The intended runtime is GitHub Actions. No local installation or download is req
 3. Run the workflow **Portfolio audit** manually once, then allow its schedule to run.
 4. Review the generated report artifact.
 
-The initial audit requires no AI-provider key and does not write to any monitored repository.
+Both inventory and diagnostics use the existing GitHub read-only token. No AI-provider key is required, and neither workflow writes to monitored repositories.
 
 ## Local context: San Patricio del Chañar
 
@@ -48,7 +48,7 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 
 ## Repository structure
 
-- `.github/workflows/portfolio-audit.yml`: scheduled cloud audit.
+- `.github/workflows/portfolio-audit.yml`: scheduled cloud inventory.\n- `.github/workflows/project-diagnostics.yml`: scheduled read-only static diagnostics.\n- `scripts/diagnose.mjs`: source-tree and bounded HTML heuristic checks.\n- `docs/DIAGNOSTICS.md`: diagnostic scope, limits and run instructions.
 - `scripts/audit.mjs`: read-only GitHub portfolio scanner.
 - `config/sentinel.json`: owner, scope and operating guardrails.
 - `docs/ARCHITECTURE.md`: target architecture and staged autonomy.
@@ -57,4 +57,4 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 
 ## Status
 
-**Foundation stage — read-only inventory and audit.** No repository is modified by the initial workflow.
+**Stages 0–1 — read-only inventory and static diagnostics.** No monitored repository is modified; no automated fixes or deployments are enabled.
