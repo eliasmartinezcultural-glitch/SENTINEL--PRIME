@@ -8,13 +8,13 @@ const headers = {
   "User-Agent": "SENTINEL-PRIME-Project-Diagnostics"
 };
 if (!token) throw new Error("Missing SENTINEL_GITHUB_TOKEN.");
-headers.Authorization = \`Bearer \${token}\`;
+headers.Authorization = `Bearer \${token}`;
 
 async function github(path) {
-  const response = await fetch(\`https://api.github.com\${path}\`, { headers });
+  const response = await fetch(`https://api.github.com\${path}`, { headers });
   if (!response.ok) {
     const body = await response.text();
-    throw new Error(\`GitHub API \${response.status} for \${path}: \${body.slice(0, 220)}\`);
+    throw new Error(`GitHub API \${response.status} for \${path}: \${body.slice(0, 220)}`);
   }
   return response.json();
 }
@@ -46,17 +46,17 @@ function htmlChecks(path, source) {
   if (!/<meta[^>]+name\s*=\s*["']viewport["']/i.test(source)) checks.push({ code: "VIEWPORT_MISSING", severity: "medium", file: path, detail: "No se detectó la configuración viewport para móviles." });
   const images = [...source.matchAll(/<img\b[^>]*>/gi)].map(match => match[0]);
   const missingAlt = images.filter(tag => !/\balt\s*=/i.test(tag));
-  if (missingAlt.length) checks.push({ code: "IMG_ALT_MISSING", severity: "medium", file: path, count: missingAlt.length, detail: \`\${missingAlt.length} imagen(es) sin atributo alt detectable.\` });
+  if (missingAlt.length) checks.push({ code: "IMG_ALT_MISSING", severity: "medium", file: path, count: missingAlt.length, detail: `\${missingAlt.length} imagen(es) sin atributo alt detectable.` });
   const blankLinks = [...source.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)].map(match => match[0]);
   const unsafeBlank = blankLinks.filter(tag => !/\brel\s*=\s*["'][^"']*(noopener|noreferrer)/i.test(tag));
-  if (unsafeBlank.length) checks.push({ code: "TARGET_BLANK_REL", severity: "low", file: path, count: unsafeBlank.length, detail: \`\${unsafeBlank.length} enlace(s) target=_blank sin rel noopener/noreferrer detectable.\` });
+  if (unsafeBlank.length) checks.push({ code: "TARGET_BLANK_REL", severity: "low", file: path, count: unsafeBlank.length, detail: `\${unsafeBlank.length} enlace(s) target=_blank sin rel noopener/noreferrer detectable.` });
   if (!/<main(?:\s|>)/i.test(source)) checks.push({ code: "MAIN_LANDMARK_MISSING", severity: "low", file: path, detail: "No se detectó una región main; verificar estructura semántica." });
   return checks;
 }
 
 const discovered = [];
 for (let page = 1; ; page++) {
-  const batch = await github(\`/user/repos?visibility=all&affiliation=owner&sort=updated&per_page=100&page=\${page}\`);
+  const batch = await github(`/user/repos?visibility=all&affiliation=owner&sort=updated&per_page=100&page=\${page}`);
   discovered.push(...batch.filter(repo => repo.owner?.login?.toLowerCase() === owner.toLowerCase()));
   if (batch.length < 100) break;
 }
@@ -68,7 +68,7 @@ const results = await mapLimit(targets, 4, async repo => {
     default_branch: repo.default_branch, language: repo.language || null,
     pushed_at: repo.pushed_at, archived: repo.archived, homepage: repo.homepage || null
   };
-  const treeData = await github(\`/repos/\${owner}/\${repo.name}/git/trees/\${encodeURIComponent(repo.default_branch)}?recursive=1\`);
+  const treeData = await github(`/repos/\${owner}/\${repo.name}/git/trees/\${encodeURIComponent(repo.default_branch)}?recursive=1`);
   const entries = treeData.tree || [];
   const paths = entries.filter(item => item.type === "blob").map(item => item.path);
   const rootNames = paths.filter(path => !path.includes("/"));
@@ -95,7 +95,7 @@ const results = await mapLimit(targets, 4, async repo => {
   let packageScripts = [];
   if (packagePath) {
     try {
-      const file = await github(\`/repos/\${owner}/\${repo.name}/contents/package.json?ref=\${encodeURIComponent(repo.default_branch)}\`);
+      const file = await github(`/repos/\${owner}/\${repo.name}/contents/package.json?ref=\${encodeURIComponent(repo.default_branch)}`);
       const pkg = JSON.parse(decodeContent(file));
       packageScripts = Object.keys(pkg.scripts || {});
       if (!packageScripts.includes("build")) findings.push({ code: "BUILD_SCRIPT_NOT_DETECTED", severity: "info", file: "package.json", detail: "No se detectó script build; revisar si corresponde a este proyecto." });
@@ -107,7 +107,7 @@ const results = await mapLimit(targets, 4, async repo => {
   const inspectedHtml = [];
   for (const path of htmlFiles) {
     try {
-      const file = await github(\`/repos/\${owner}/\${repo.name}/contents/\${path.split("/").map(encodeURIComponent).join("/")}?ref=\${encodeURIComponent(repo.default_branch)}\`);
+      const file = await github(`/repos/\${owner}/\${repo.name}/contents/\${path.split("/").map(encodeURIComponent).join("/")}?ref=\${encodeURIComponent(repo.default_branch)}`);
       const source = decodeContent(file);
       if (!source) {
         inspectedHtml.push({ file: path, status: "not_decoded" });
@@ -153,13 +153,13 @@ await mkdir("sentinel-report", { recursive: true });
 await writeFile("sentinel-report/diagnostics.json", JSON.stringify(summary, null, 2) + "\n");
 const rows = results.map(item => {
   const c = item.finding_counts || {};
-  return \`| [\${item.name}](\${item.url}) | \${item.file_count ?? "—"} | \${item.html_files_inspected?.filter(x => x.status === "inspected").length ?? 0} | \${c.high || 0} | \${c.medium || 0} | \${c.low || 0} | \${c.info || 0} | \${item.diagnostic_error ? "Error" : "OK"} |\`;
+  return `| [\${item.name}](\${item.url}) | \${item.file_count ?? "—"} | \${item.html_files_inspected?.filter(x => x.status === "inspected").length ?? 0} | \${c.high || 0} | \${c.medium || 0} | \${c.low || 0} | \${c.info || 0} | \${item.diagnostic_error ? "Error" : "OK"} |`;
 }).join("\n");
 const detail = results.map(item => {
-  const list = (item.findings || []).map(f => \`- **\${f.severity.toUpperCase()} · \${f.code}**\${f.file ? \` (\${f.file})\` : ""}: \${f.detail}\`).join("\n");
-  return \`## \${item.name}\n\n\${item.diagnostic_error ? \`Diagnostic error: \${item.diagnostic_error}\` : list || "No heuristic findings."}\`;
+  const list = (item.findings || []).map(f => `- **\${f.severity.toUpperCase()} · \${f.code}**\${f.file ? ` (\${f.file})` : ""}: \${f.detail}`).join("\n");
+  return `## \${item.name}\n\n\${item.diagnostic_error ? `Diagnostic error: \${item.diagnostic_error}` : list || "No heuristic findings."}`;
 }).join("\n\n");
-const markdown = \`# SENTINEL PRIME — Project diagnostics
+const markdown = `# SENTINEL PRIME — Project diagnostics
 
 - Generated: \${summary.generated_at}
 - Repositories discovered: \${summary.repositories_discovered}
@@ -176,11 +176,11 @@ const markdown = \`# SENTINEL PRIME — Project diagnostics
 
 ## Scope and limitations
 
-\${summary.limitations.map(item => \`- \${item}\`).join("\n")}
+\${summary.limitations.map(item => `- \${item}`).join("\n")}
 
 ## Findings by repository
 
 \${detail}
-\`;
+`;
 await writeFile("sentinel-report/diagnostics.md", markdown);
-console.log(\`SENTINEL diagnostics complete: \${results.length} repositories; \${summary.findings_total} heuristic findings; \${summary.repositories_with_errors} errors.\`);
+console.log(`SENTINEL diagnostics complete: \${results.length} repositories; \${summary.findings_total} heuristic findings; \${summary.repositories_with_errors} errors.`);
