@@ -77,7 +77,7 @@ const results = await mapLimit(targets, 4, async repo => {
   const rootNames = paths.filter(path => !path.includes("/"));
   const htmlFiles = paths.filter(path => /\.html?$/i.test(path) && !/(^|\/)(vendor|node_modules|dist|build|chrome-extension|browser-extension|extension)\//i.test(path) && !/(^|\/)(offscreen|background|service-worker)\.html$/i.test(path)).slice(0, 4);
   const packagePath = paths.includes("package.json") ? "package.json" : null;
-  const importantPaths = paths.filter(path => /^(index\.html|README(?:\.|$)|package\.json|vite\.config\.|astro\.config\.|next\.config\.|_config\.yml|\.github\/workflows\/|src\/|app\/|pages\/|public\/|assets\/|docs\/)/i.test(path)).slice(0, 100);
+  const importantPaths = paths.filter(path => /^(index\.html|README(?:\.|$)|package\.json|pyproject\.toml|requirements\.txt|Pipfile|Dockerfile|docker-compose\.yml|vercel\.json|netlify\.toml|wrangler\.toml|firebase\.json|CNAME|\.nojekyll|vite\.config\.|astro\.config\.|next\.config\.|_config\.yml|\.github\/workflows\/|src\/|app\/|pages\/|public\/|assets\/|docs\/)/i.test(path)).slice(0, 100);
   const readme = paths.find(path => /^readme(?:\.|$)/i.test(path));
   const workflows = paths.filter(path => path.startsWith(".github/workflows/") && /\.(yml|yaml)$/i.test(path));
   const tests = paths.filter(path => /(^|\/)(__tests__|tests?|spec)\//i.test(path) || /\.(test|spec)\.[cm]?[jt]sx?$/i.test(path));
