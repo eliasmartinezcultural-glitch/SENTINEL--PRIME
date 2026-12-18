@@ -49,8 +49,8 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 ## Repository structure
 
 - `.github/workflows/portfolio-audit.yml`: scheduled cloud inventory.
-- `.github/workflows/project-diagnostics.yml`: scheduled read-only diagnostics, profiling, triage and report validation.
-- `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks.
+- `.github/workflows/project-diagnostics.yml`: scheduled read-only diagnostics, profiling, triage, script syntax checks and report validation.
+- `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks, including static local-reference integrity against each repository tree.\n- Static reference checks resolve local HTML `href`, `src`, `poster` and `data` targets without network requests or JavaScript execution; results are heuristic and capped per file.
 - `scripts/profile-projects.mjs`: read-only purpose, stack, deployment and activity profiles.
 - `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
 - `scripts/live-smoke.mjs`: safe HTTP/HTML checks for declared public homepages.
