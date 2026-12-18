@@ -66,6 +66,9 @@ const results = await mapLimit(targets, 4, async repo => {
   const base = {
     name: repo.name, url: repo.html_url, visibility: repo.private ? "private" : "public",
     default_branch: repo.default_branch, language: repo.language || null,
+    description: repo.description || null, topics: repo.topics || [],
+    license: repo.license?.spdx_id || null, size_kb: repo.size || 0,
+    created_at: repo.created_at, updated_at: repo.updated_at,
     pushed_at: repo.pushed_at, archived: repo.archived, homepage: repo.homepage || null
   };
   const treeData = await github(`/repos/${owner}/${repo.name}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`);
@@ -74,6 +77,7 @@ const results = await mapLimit(targets, 4, async repo => {
   const rootNames = paths.filter(path => !path.includes("/"));
   const htmlFiles = paths.filter(path => /\.html?$/i.test(path) && !/(^|\/)(vendor|node_modules|dist|build|chrome-extension|browser-extension|extension)\//i.test(path) && !/(^|\/)(offscreen|background|service-worker)\.html$/i.test(path)).slice(0, 4);
   const packagePath = paths.includes("package.json") ? "package.json" : null;
+  const importantPaths = paths.filter(path => /^(index\\.html|README(?:\\.|$)|package\\.json|vite\\.config\\.|astro\\.config\\.|next\\.config\\.|_config\\.yml|\.github\\/workflows\\/|src\\/|app\\/|pages\\/|public\\/|assets\\/|docs\\/)/i.test(path)).slice(0, 100);
   const readme = paths.find(path => /^readme(?:\.|$)/i.test(path));
   const workflows = paths.filter(path => path.startsWith(".github/workflows/") && /\.(yml|yaml)$/i.test(path));
   const tests = paths.filter(path => /(^|\/)(__tests__|tests?|spec)\//i.test(path) || /\.(test|spec)\.[cm]?[jt]sx?$/i.test(path));
@@ -93,11 +97,13 @@ const results = await mapLimit(targets, 4, async repo => {
   if (repo.archived) findings.push({ code: "REPOSITORY_ARCHIVED", severity: "info", detail: "Repositorio archivado; no proponer cambios automáticos." });
 
   let packageScripts = [];
+  let packageMetadata = null;
   if (packagePath) {
     try {
       const file = await github(`/repos/${owner}/${repo.name}/contents/package.json?ref=${encodeURIComponent(repo.default_branch)}`);
       const pkg = JSON.parse(decodeContent(file));
       packageScripts = Object.keys(pkg.scripts || {});
+      packageMetadata = { name: pkg.name || null, description: pkg.description || null, version: pkg.version || null, scripts: pkg.scripts || {}, dependency_names: Object.keys(pkg.dependencies || {}).slice(0, 30), dev_dependency_names: Object.keys(pkg.devDependencies || {}).slice(0, 30) };
       if (!packageScripts.includes("build")) findings.push({ code: "BUILD_SCRIPT_NOT_DETECTED", severity: "info", file: "package.json", detail: "No se detectó script build; revisar si corresponde a este proyecto." });
     } catch (error) {
       findings.push({ code: "PACKAGE_JSON_UNREADABLE", severity: "medium", file: "package.json", detail: error.message });
@@ -126,8 +132,9 @@ const results = await mapLimit(targets, 4, async repo => {
   }, {});
   return {
     ...base, file_count: paths.length, root_file_count: rootNames.length,
-    has_readme: Boolean(readme), readme_path: readme || null, html_files_found: htmlFiles.length,
-    html_files_inspected: inspectedHtml, configs, package_scripts: packageScripts,
+    root_files: rootNames.slice(0, 80), important_paths: importantPaths,
+    workflow_files: workflows, has_readme: Boolean(readme), readme_path: readme || null, html_files_found: htmlFiles.length,
+    html_files_inspected: inspectedHtml, configs, package_scripts: packageScripts, package_metadata: packageMetadata,
     findings, finding_counts: severityCount,
     diagnostic_scope: "repository tree, selected configuration and up to four HTML files; static heuristic checks only",
     tree_truncated: Boolean(treeData.truncated)
