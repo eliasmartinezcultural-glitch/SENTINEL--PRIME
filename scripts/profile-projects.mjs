@@ -32,17 +32,17 @@ async function mapLimit(items, limit, worker) {
 }
 function decode(file) {
   if (!file?.content || file.encoding !== "base64") return "";
-  return Buffer.from(file.content.replace(/\\n/g, ""), "base64").toString("utf8");
+  return Buffer.from(file.content.replace(/\n/g, ""), "base64").toString("utf8");
 }
 function cleanReadme(raw) {
   const text = raw
     .replace(/<[^>]*>/g, " ")
-    .replace(/!\\[[^\\]]*\\]\\([^)]*\\)/g, " ")
-    .replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g, "$1")
-    .replace(/^\\s*[-*#>\\x60]+\\s*/gm, "")
-    .replace(/\\x60{1,3}/g, "")
-    .replace(/https?:\\/\\/\\S+/g, "")
-    .replace(/\\s+/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*[-*#>\x60]+\s*/gm, "")
+    .replace(/\x60{1,3}/g, "")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\s+/g, " ")
     .trim();
   return text.slice(0, 900);
 }
@@ -104,9 +104,9 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
   const deploymentEvidence = [];
   if (repo.homepage) deploymentEvidence.push("repository homepage URL");
   if (repo.important_paths?.some(path => /^CNAME$/i.test(path))) deploymentEvidence.push("CNAME file");
-  if (repo.important_paths?.some(path => /^_config\\.yml$/i.test(path))) deploymentEvidence.push("Jekyll configuration");
+  if (repo.important_paths?.some(path => /^_config\.yml$/i.test(path))) deploymentEvidence.push("Jekyll configuration");
   if (deployWorkflow.length) deploymentEvidence.push("deployment-related workflow filename");
-  if (repo.important_paths?.some(path => /^index\\.html$/i.test(path))) deploymentEvidence.push("root index.html");
+  if (repo.important_paths?.some(path => /^index\.html$/i.test(path))) deploymentEvidence.push("root index.html");
   let activity = "unknown";
   let daysSincePush = null;
   if (repo.pushed_at) {
@@ -152,8 +152,8 @@ const summary = {
   mode: "read-only-repository-profiles",
   profiles
 };
-await writeFile("sentinel-report/profiles.json", JSON.stringify(summary, null, 2) + "\\n");
-const rows = profiles.map(p => `| [${p.name}](${p.url}) | ${p.description || p.purpose_excerpt || "Not documented"} | ${p.stack_hypothesis} | ${p.stack_confidence} | ${p.activity_signal} | ${p.deployment_hypothesis} |`).join("\\n");
+await writeFile("sentinel-report/profiles.json", JSON.stringify(summary, null, 2) + "\n");
+const rows = profiles.map(p => `| [${p.name}](${p.url}) | ${p.description || p.purpose_excerpt || "Not documented"} | ${p.stack_hypothesis} | ${p.stack_confidence} | ${p.activity_signal} | ${p.deployment_hypothesis} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Project profiles
 
 - Generated: ${summary.generated_at}
