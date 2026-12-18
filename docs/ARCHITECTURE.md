@@ -18,10 +18,11 @@ SENTINEL PRIME is the engineering control plane, not a generic chatbot and not a
 ## Autonomy ladder
 
 - **Stage 0 — Inventory:** read-only discovery and reporting. Implemented and manually verified.
-- **Stage 1 — Static diagnostics:** repository-tree, common configuration and bounded HTML heuristic checks. Implemented; must be executed and reviewed before treating findings as validated. Build/test, browser, deployed-link and full accessibility checks are not yet implemented.
-- **Stage 2 — Assisted engineering:** generate isolated branch changes and draft pull requests.
-- **Stage 3 — Guarded autonomy:** automatically merge only low-risk changes when all required checks pass and the repository has explicit opt-in.
-- **Stage 4 — Product creation:** create new sites/tools in separate repositories after a documented need, owner, audience, hosting plan, privacy review and maintenance plan are verified.
+- **Stage 1 — Static diagnostics and triage:** repository-tree, manifests, bounded HTML heuristics, README-derived project profiles, technology/deployment hypotheses and report-integrity checks. Implemented; first triage/profile execution is pending after the latest code expansion. Build/test, browser, deployed-link and full accessibility checks are not yet implemented.
+- **Stage 2 — Runtime quality assurance:** stack-specific build/test checks, link validation and mobile/desktop smoke tests in isolated cloud runners, initially read-only.
+- **Stage 3 — Assisted engineering:** generate small isolated-branch changes and draft pull requests with evidence and rollback instructions.
+- **Stage 4 — Guarded autonomy:** merge only low-risk changes when all required checks pass and each repository explicitly opts in.
+- **Stage 5 — Product creation:** create new sites/tools in separate repositories after a documented need, owner, audience, hosting plan, privacy review and maintenance plan are verified.
 
 ## Non-regression model
 
