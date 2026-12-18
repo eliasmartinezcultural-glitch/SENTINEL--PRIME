@@ -56,10 +56,10 @@ function htmlChecks(path, source) {
 
 function staticReferenceChecks(htmlPath, source, repositoryPaths) {
   const known = new Set(repositoryPaths);
-  const ids = new Set([...source.matchAll(/\\bid\\s*=\\s*["']([^"']+)["']/gi)].map(match => match[1]));
-  const baseMatch = source.match(/<base\\b[^>]*href\\s*=\\s*["']([^"']+)["']/i);
+  const ids = new Set([...source.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]));
+  const baseMatch = source.match(/<base\b[^>]*href\s*=\s*["']([^"']+)["']/i);
   const baseHref = baseMatch?.[1]?.trim() || "";
-  const externalBase = /^(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i.test(baseHref);
+  const externalBase = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(baseHref);
   const basePathname = baseHref.split(/[?#]/)[0];
   const baseTarget = baseHref && !externalBase
     ? pathPosix.normalize(pathPosix.join(pathPosix.dirname(htmlPath), basePathname))
@@ -68,14 +68,14 @@ function staticReferenceChecks(htmlPath, source, repositoryPaths) {
     ? (basePathname.endsWith("/") ? baseTarget : pathPosix.dirname(baseTarget))
     : pathPosix.dirname(htmlPath);
   const references = [];
-  const tags = [...source.matchAll(/<(?:a|area|link|script|img|source|video|audio|iframe|object|embed)\\b[^>]*>/gi)].map(match => match[0]);
+  const tags = [...source.matchAll(/<(?:a|area|link|script|img|source|video|audio|iframe|object|embed)\b[^>]*>/gi)].map(match => match[0]);
   for (const tag of tags) {
     const tagName = (tag.match(/^<([a-z]+)/i)?.[1] || "").toLowerCase();
-    const attrs = tag.matchAll(/\\b(href|src|poster|data)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/gi);
+    const attrs = tag.matchAll(/\b(href|src|poster|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
     for (const attr of attrs) {
       const attribute = attr[1].toLowerCase();
       const raw = (attr[2] ?? attr[3] ?? attr[4] ?? "").trim();
-      if (!raw || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/|data:|blob:|javascript:|mailto:|tel:|sms:|#)/i.test(raw)) {
+      if (!raw || /^(?:[a-z][a-z0-9+.-]*:|\/\/|data:|blob:|javascript:|mailto:|tel:|sms:|#)/i.test(raw)) {
         if (raw.startsWith("#") && raw.length > 1 && !ids.has(decodeURIComponentSafe(raw.slice(1)))) {
           references.push({ source: htmlPath, tag: tagName, attribute, target: raw, status: "missing-fragment" });
         }
