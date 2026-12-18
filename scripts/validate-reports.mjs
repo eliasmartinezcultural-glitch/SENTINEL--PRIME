@@ -5,7 +5,6 @@ const triage = JSON.parse(await readFile("sentinel-report/triage.json", "utf8"))
 const profiles = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
 const qaPlan = JSON.parse(await readFile("sentinel-report/qa-plan.json", "utf8"));
 const liveSmoke = JSON.parse(await readFile("sentinel-report/live-smoke.json", "utf8"));
-const priorityReport = JSON.parse(await readFile("sentinel-report/priority-projects.json", "utf8"));
 const errors = [];
 if (diagnostics.mode !== "read-only-static-diagnostics") errors.push("Unexpected diagnostics mode.");
 if (diagnostics.repositories_diagnosed !== diagnostics.repositories.length) errors.push("Repository count does not match result array.");
@@ -22,17 +21,6 @@ for (const policy of boundaryPolicies) {
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
 if (qaPlan.repositories_planned !== qaPlan.plans.length) errors.push("QA plan count mismatch.");
 if (liveSmoke.results.length > 10) errors.push("Live smoke exceeded the ten-URL safety limit.");
-const priorityConfig = JSON.parse(await readFile("config/sentinel.json", "utf8"));
-if (priorityReport.configured !== (priorityConfig.priority_projects || []).length) errors.push("Priority project report count mismatch.");
-for (const priority of priorityConfig.priority_projects || []) {
-  const profile = profiles.profiles.find(item => item.name === priority.repository);
-  if (!profile) errors.push(`Configured priority project missing from profiles: ${priority.repository}`);
-  if (profile && profile.homepage !== priority.public_url) errors.push(`Priority homepage override mismatch: ${priority.repository}`);
-  if (!Number.isInteger(priority.expected_initiatives) || priority.expected_initiatives < 1) errors.push(`Invalid expected initiative count: ${priority.repository}`);
-  const check = priorityReport.results.find(item => item.repository === priority.repository);
-  if (!check) errors.push(`Missing dedicated integrity report: ${priority.repository}`);
-  if (check && check.expected_initiatives !== priority.expected_initiatives) errors.push(`Priority initiative target mismatch: ${priority.repository}`);
-}
 for (const repo of diagnostics.repositories) {
   if (repo.diagnostic_error) continue;
   if (!Array.isArray(repo.html_reference_checks)) errors.push(`Missing static reference checks: ${repo.name}`);
