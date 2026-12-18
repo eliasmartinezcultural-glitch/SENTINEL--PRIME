@@ -53,7 +53,7 @@ if (triage.repositories_profiled !== triage.projects.length) errors.push("Triage
 if (triage.projects.some(p => !names.includes(p.name))) errors.push("Triage contains a project absent from diagnostics.");
 if (triage.projects.some(p => p.archived && p.next_actions.some(a => !a.toLowerCase().includes("archived")))) errors.push("Archived project has a change-oriented action.");
 if (errors.length) {
-  console.error(errors.join("\\n"));
+  console.error(errors.join("\n"));
   process.exit(1);
 }
 const referenceChecksTotal = diagnostics.repositories.reduce((n, repo) => n + (repo.html_reference_checks || []).length, 0);\nconsole.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${referenceChecksTotal} HTML reference checks, ${profiles.profiles.length} profiles, ${triage.projects.length} triage entries, ${qaPlan.plans.length} QA plans.`);
