@@ -169,7 +169,8 @@ const results = await mapLimit(targets, 4, async repo => {
     }
   }
 
-  const inspectedHtml = [];\n  const referenceChecks = [];
+  const inspectedHtml = [];
+  const referenceChecks = [];
   for (const path of htmlFiles) {
     try {
       const file = await github(`/repos/${owner}/${repo.name}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(repo.default_branch)}`);
@@ -179,7 +180,10 @@ const results = await mapLimit(targets, 4, async repo => {
         continue;
       }
       inspectedHtml.push({ file: path, status: "inspected", bytes: Buffer.byteLength(source) });
-      findings.push(...htmlChecks(path, source));\n      const referenceCheck = staticReferenceChecks(path, source, paths);\n      referenceChecks.push(referenceCheck);\n      if (referenceCheck.missing_count) findings.push({ code: "HTML_LOCAL_REFERENCE_MISSING", severity: "medium", file: path, count: referenceCheck.missing_count, detail: `${referenceCheck.missing_count} referencia(s) local(es) no resuelta(s) en el árbol del repositorio.` });
+      findings.push(...htmlChecks(path, source));
+      const referenceCheck = staticReferenceChecks(path, source, paths);
+      referenceChecks.push(referenceCheck);
+      if (referenceCheck.missing_count) findings.push({ code: "HTML_LOCAL_REFERENCE_MISSING", severity: "medium", file: path, count: referenceCheck.missing_count, detail: `${referenceCheck.missing_count} referencia(s) local(es) no resuelta(s) en el árbol del repositorio.` });
     } catch (error) {
       inspectedHtml.push({ file: path, status: "error", error: error.message });
     }
@@ -207,7 +211,8 @@ const summary = {
   findings_total: results.reduce((sum, item) => sum + (item.findings?.length || 0), 0),
   mode: "read-only-static-diagnostics",
   limitations: [
-    "No application is executed or built.",\n    "Local HTML href/src/poster/data references are checked against the repository tree; this is static path resolution, not browser navigation or HTTP validation.",
+    "No application is executed or built.",
+    "Local HTML href/src/poster/data references are checked against the repository tree; this is static path resolution, not browser navigation or HTTP validation.",
     "No dependency installation, browser test, visual regression or live-site check is performed.",
     "HTML checks are heuristic and require human verification.",
     "A missing test/config pattern is not proof that the project has no tests."
