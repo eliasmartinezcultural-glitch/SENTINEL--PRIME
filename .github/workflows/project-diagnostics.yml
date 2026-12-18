@@ -40,6 +40,7 @@ jobs:
           node --check scripts/live-smoke.mjs
           node --check scripts/qa-plan.mjs
           node --check scripts/validate-reports.mjs
+          node --check scripts/priority-project-checks.mjs
 
       - name: Diagnose owned repositories
         env:
@@ -52,6 +53,12 @@ jobs:
           SENTINEL_OWNER: eliasmartinezcultural-glitch
           SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
         run: node scripts/profile-projects.mjs
+
+      - name: Check priority project integrity
+        env:
+          SENTINEL_OWNER: eliasmartinezcultural-glitch
+          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
+        run: node scripts/priority-project-checks.mjs
 
       - name: Build portfolio triage
         run: node scripts/triage.mjs
