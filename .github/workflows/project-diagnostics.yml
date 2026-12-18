@@ -47,6 +47,9 @@ jobs:
       - name: Build portfolio triage
         run: node scripts/triage.mjs
 
+      - name: Build stack-aware QA plan
+        run: node scripts/qa-plan.mjs
+
       - name: Validate generated reports
         run: node scripts/validate-reports.mjs
 
