@@ -53,9 +53,12 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 - `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks.
 - `scripts/profile-projects.mjs`: read-only purpose, stack, deployment and activity profiles.
 - `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
-- `scripts/live-smoke.mjs`: safe HTTP/HTML checks for declared public homepages.\n- `scripts/qa-plan.mjs`: stack-aware QA plan; does not execute monitored code.\n- `scripts/validate-reports.mjs`: report integrity and safety gates.
+- `scripts/live-smoke.mjs`: safe HTTP/HTML checks for declared public homepages.
+- `scripts/qa-plan.mjs`: stack-aware QA plan; does not execute monitored code.
+- `scripts/validate-reports.mjs`: report integrity and safety gates.
 - `docs/DIAGNOSTICS.md`: diagnostic scope and limitations.
-- `docs/PROFILES.md`: project profile model and confidence rules.\n- `docs/QA-PLAN.md`: stack-aware QA planning and execution safeguards.
+- `docs/PROFILES.md`: project profile model and confidence rules.
+- `docs/QA-PLAN.md`: stack-aware QA planning and execution safeguards.
 - `docs/TRIAGE.md`: priority scoring and interpretation.
 - `scripts/audit.mjs`: read-only GitHub portfolio scanner.
 - `config/sentinel.json`: owner, scope and operating guardrails.
