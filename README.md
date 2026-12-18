@@ -27,7 +27,7 @@ SENTINEL PRIME is the central control plane for discovering, understanding, audi
 
 ## Current operating stage
 
-Stage 0 inventory and Stage 1 static diagnostics are operational. The diagnostics workflow now adds a read-only triage layer with architecture hypotheses, confidence labels, transparent priority scoring and suggested next checks. A report validator checks counts, severities, duplicates and archived-project safeguards before artifacts are uploaded. No monitored repository is modified; builds, browser tests and assisted engineering remain future stages.
+Stages 0 and 1 are operational: inventory, read-only static diagnostics and portfolio triage. The workflow now creates a project profile from repository metadata, README content, technology manifests, key paths, workflow names and activity signals. It validates the reports before publishing artifacts. All monitored repositories remain read-only.
 
 ## Cloud operation
 
@@ -48,13 +48,21 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 
 ## Repository structure
 
-- `.github/workflows/portfolio-audit.yml`: scheduled cloud inventory.\n- `.github/workflows/project-diagnostics.yml`: scheduled read-only static diagnostics.\n- `scripts/diagnose.mjs`: source-tree and bounded HTML heuristic checks.\n- `docs/DIAGNOSTICS.md`: diagnostic scope, limits and run instructions.
+- `.github/workflows/portfolio-audit.yml`: scheduled cloud inventory.
+- `.github/workflows/project-diagnostics.yml`: scheduled read-only diagnostics, profiling, triage and report validation.
+- `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks.
+- `scripts/profile-projects.mjs`: read-only purpose, stack, deployment and activity profiles.
+- `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
+- `scripts/validate-reports.mjs`: report integrity and safety gates.
+- `docs/DIAGNOSTICS.md`: diagnostic scope and limitations.
+- `docs/PROFILES.md`: project profile model and confidence rules.
+- `docs/TRIAGE.md`: priority scoring and interpretation.
 - `scripts/audit.mjs`: read-only GitHub portfolio scanner.
 - `config/sentinel.json`: owner, scope and operating guardrails.
 - `docs/ARCHITECTURE.md`: target architecture and staged autonomy.
 - `docs/LOCAL-CONTEXT.md`: evidence-based territorial research baseline.
-- `reports/`: generated reports (not committed by the audit workflow).
+- Generated reports are uploaded as workflow artifacts, not committed into monitored projects.
 
 ## Status
 
-**Stages 0–1 — read-only inventory, static diagnostics and portfolio triage.** No monitored repository is modified; no automated fixes or deployments are enabled.
+**Stages 0–1 — read-only inventory, static diagnostics, project profiles and portfolio triage.** No monitored repository is modified; no automated fixes or deployments are enabled.
