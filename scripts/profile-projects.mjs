@@ -164,7 +164,7 @@ const summary = {
   profiles
 };
 await writeFile("sentinel-report/profiles.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = profiles.map(p => `| [${p.name}](${p.url}) | ${p.description || p.purpose_excerpt || "Not documented"} | ${p.stack_hypothesis} | ${p.stack_confidence} | ${p.activity_signal} | ${p.deployment_hypothesis} |`).join("\n");
+const rows = profiles.map(p => `| [${p.name}](${p.url}) | ${(p.description || p.purpose_excerpt || "Not documented").replaceAll("|", "/").slice(0, 120)} | ${p.stack_hypothesis} | ${p.stack_confidence} | ${p.activity_signal} | ${p.deployment_hypothesis} | ${p.boundary_review} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Project profiles
 
 - Generated: ${summary.generated_at}
@@ -174,7 +174,7 @@ const markdown = `# SENTINEL PRIME — Project profiles
 
 > Profiles distinguish repository facts from hypotheses. No application is executed and no repository is modified.
 
-| Project | Declared purpose / README excerpt | Stack hypothesis | Confidence | Activity signal | Deployment signal |
+| Project | Declared purpose / README excerpt | Stack hypothesis | Confidence | Activity signal | Deployment signal | Boundary review |
 |---|---|---|---|---|---|
 ${rows}
 
