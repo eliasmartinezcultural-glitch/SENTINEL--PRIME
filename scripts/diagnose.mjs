@@ -60,9 +60,13 @@ function staticReferenceChecks(htmlPath, source, repositoryPaths) {
   const baseMatch = source.match(/<base\\b[^>]*href\\s*=\\s*["']([^"']+)["']/i);
   const baseHref = baseMatch?.[1]?.trim() || "";
   const externalBase = /^(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i.test(baseHref);
-  const basePath = baseHref && !externalBase
-    ? pathPosix.normalize(pathPosix.join(pathPosix.dirname(htmlPath), baseHref.split(/[?#]/)[0]))
-    : htmlPath;
+  const basePathname = baseHref.split(/[?#]/)[0];
+  const baseTarget = baseHref && !externalBase
+    ? pathPosix.normalize(pathPosix.join(pathPosix.dirname(htmlPath), basePathname))
+    : "";
+  const baseDirectory = baseHref && !externalBase
+    ? (basePathname.endsWith("/") ? baseTarget : pathPosix.dirname(baseTarget))
+    : pathPosix.dirname(htmlPath);
   const references = [];
   const tags = [...source.matchAll(/<(?:a|area|link|script|img|source|video|audio|iframe|object|embed)\\b[^>]*>/gi)].map(match => match[0]);
   for (const tag of tags) {
@@ -83,7 +87,7 @@ function staticReferenceChecks(htmlPath, source, repositoryPaths) {
       try { pathname = decodeURIComponent(raw.split(/[?#]/)[0]); } catch { continue; }
       if (!pathname) continue;
       const rootRelative = pathname.startsWith("/");
-      let resolved = pathPosix.normalize(rootRelative ? pathname.slice(1) : pathPosix.join(pathPosix.dirname(basePath), pathname));
+      let resolved = pathPosix.normalize(rootRelative ? pathname.slice(1) : pathPosix.join(baseDirectory, pathname));
       if (resolved === ".") resolved = "";
       const candidates = [resolved];
       if (resolved && resolved.endsWith("/")) candidates.push(resolved + "index.html", resolved + "index.htm");
@@ -95,7 +99,7 @@ function staticReferenceChecks(htmlPath, source, repositoryPaths) {
   const missing = references.filter(item => item.status.startsWith("missing"));
   return {
     html_file: htmlPath,
-    references_checked: tags.length,
+    elements_inspected: tags.length,
     missing_count: missing.length,
     missing: missing.slice(0, 50),
     truncated: missing.length > 50,
