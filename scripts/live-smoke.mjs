@@ -2,7 +2,7 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { isIP } from "node:net";
 
 const report = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
-const candidates = report.profiles.filter(p => p.visibility === "public" && p.homepage).slice(0, 10);
+const candidates = report.profiles.filter(p => p.visibility === "public" && p.homepage).sort((a, b) => (a.priority === "high" ? 0 : 1) - (b.priority === "high" ? 0 : 1) || a.name.localeCompare(b.name)).slice(0, 10);
 
 function isSafePublicHttps(raw) {
   let url;
@@ -59,7 +59,7 @@ async function check(profile) {
       { name: "image_alt", pass: imagesMissingAlt === 0, detail: `${imagesMissingAlt} image(s) without alt detected in fetched HTML` }
     ];
     return {
-      name: profile.name, url: profile.homepage, final_url: current.href,
+      name: profile.name, priority: profile.priority || "standard", url: profile.homepage, final_url: current.href,
       status: checks.every(c => c.pass) ? "passed" : "needs-review",
       http_status: response.status, content_type: contentType,
       bytes_read: Buffer.byteLength(body), images_found: imageTags.length,
@@ -84,7 +84,7 @@ const summary = {
   results
 };
 await writeFile("sentinel-report/live-smoke.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = results.map(r => `| [${r.name}](${r.url}) | ${r.status} | ${r.http_status ?? "—"} | ${(r.checks || []).filter(c => !c.pass).map(c => c.name).join(", ") || "—"} |`).join("\n");
+const rows = results.map(r => `| [${r.name}](${r.url}) | ${r.priority || "standard"} | ${r.status} | ${r.http_status ?? "—"} | ${(r.checks || []).filter(c => !c.pass).map(c => c.name).join(", ") || "—"} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Public homepage smoke checks
 
 - Generated: ${summary.generated_at}
@@ -97,7 +97,7 @@ const markdown = `# SENTINEL PRIME — Public homepage smoke checks
 
 > This is a basic unauthenticated HTTP/HTML smoke check. It does not execute JavaScript, run a browser, test forms or certify accessibility.
 
-| Project | Result | HTTP | Failed signals |
+| Project | Priority | Result | HTTP | Failed signals |
 |---|---|---:|---|
 ${rows}
 
