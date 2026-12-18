@@ -38,7 +38,10 @@ for (const target of config.priority_projects || []) {
     { name: "application_version_declared", pass: Boolean(version), detail: version ? `Declared application version ${version}.` : "No application-version metadata detected." },
     { name: "readme_declares_nine_initiatives", pass: /nueve iniciativas|nueve proyectos/i.test(readme), detail: /nueve iniciativas|nueve proyectos/i.test(readme) ? "README describes the nine-part portfolio." : "README does not explicitly describe nine initiatives." },
     { name: "quality_workflow_present", pass: workflowFiles.some(path => /calidad/i.test(path)), detail: workflowFiles.some(path => /calidad/i.test(path)) ? "Quality workflow file detected." : "No quality workflow filename detected." },
-    { name: "autonomous_watch_workflow_present", pass: workflowFiles.some(path => /vigilancia-autonoma/i.test(path)), detail: workflowFiles.some(path => /vigilancia-autonoma/i.test(path)) ? "Autonomous-watch workflow file detected; its permissions and behavior require separate review." : "No autonomous-watch workflow filename detected." }
+    { name: "autonomous_watch_workflow_present", pass: workflowFiles.some(path => /vigilancia-autonoma/i.test(path)), detail: workflowFiles.some(path => /vigilancia-autonoma/i.test(path)) ? "Autonomous-watch workflow file detected; its permissions and behavior require separate review." : "No autonomous-watch workflow filename detected." },
+    { name: "browser_test_assets_detected", pass: browserTestFiles.length > 0, detail: browserTestFiles.length ? `${browserTestFiles.length} likely browser-test files/configs detected.` : "No obvious browser-test files/config detected." },
+    { name: "latest_quality_workflow", pass: latestQualityRun?.conclusion === "success", detail: latestQualityRun ? `Latest run: ${latestQualityRun.status}/${latestQualityRun.conclusion || "pending"} at ${latestQualityRun.updated_at}.` : "No quality workflow run found." },
+    { name: "latest_autonomous_watch_workflow", pass: latestWatchRun?.conclusion === "success", detail: latestWatchRun ? `Latest run: ${latestWatchRun.status}/${latestWatchRun.conclusion || "pending"} at ${latestWatchRun.updated_at}.` : "No autonomous-watch workflow run found." }
   ];
   results.push({
     repository: target.repository, repository_url: repo.html_url, public_url: target.public_url,
