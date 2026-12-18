@@ -38,5 +38,18 @@
       "OPENAI_API_KEY"
     ],
     "activation_requires": "Implement and validate isolated-branch agent, tests, permissions and rollback gates before enabling autonomous pull-request creation."
-  }
+  },
+  "project_boundaries": [
+    {
+      "repository": "SE-OR-SHARBIS-",
+      "required_independence": true,
+      "forbidden_references": [
+        "Ocarina Producciones",
+        "Multiverso Ocarina",
+        "Universo Ocarina"
+      ],
+      "policy": "No technical, visual, institutional or conceptual connection to Ocarina or Multiverso Ocarina. Sentinel may monitor the repository without linking its identity or products.",
+      "enforcement": "Read-only documentation signal; flag for human review, never auto-edit."
+    }
+  ]
 }
