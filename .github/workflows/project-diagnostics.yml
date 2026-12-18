@@ -33,6 +33,12 @@ jobs:
           SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
         run: node scripts/diagnose.mjs
 
+      - name: Build read-only project profiles
+        env:
+          SENTINEL_OWNER: eliasmartinezcultural-glitch
+          SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
+        run: node scripts/profile-projects.mjs
+
       - name: Build portfolio triage
         run: node scripts/triage.mjs
 
