@@ -1,9 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const input = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
+const profileReport = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
+const profileByName = new Map(profileReport.profiles.map(profile => [profile.name, profile]));
 const weight = { high: 100, medium: 50, low: 15, info: 0 };
 const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(repo => {
   const findings = repo.findings || [];
+  const profile = profileByName.get(repo.name) || null;
   const actionable = findings.filter(item => ["high", "medium", "low"].includes(item.severity));
   const signals = {
     missing_readme: findings.some(item => item.code === "README_MISSING"),
@@ -33,6 +36,13 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
   if (!nextActions.length) nextActions.push("No static action is indicated; proceed to project-specific profile and runtime validation.");
   return {
     name: repo.name, url: repo.url, archived: repo.archived,
+    declared_purpose: profile?.description || profile?.purpose_excerpt || null,
+    purpose_source: profile?.purpose_source || "not-profiled",
+    purpose_confidence: profile?.purpose_confidence || "very-low",
+    stack_hypothesis: profile?.stack_hypothesis || architecture,
+    technology_evidence: profile?.technology_evidence || [],
+    deployment_hypothesis: profile?.deployment_hypothesis || "not-profiled",
+    activity_signal: profile?.activity_signal || "unknown",
     language_signal: repo.language, architecture_hypothesis: architecture,
     profile_confidence: profileConfidence, file_count: repo.file_count,
     html_files_inspected: (repo.html_files_inspected || []).filter(file => file.status === "inspected").length,
