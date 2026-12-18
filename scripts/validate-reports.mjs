@@ -2,12 +2,17 @@ import { readFile } from "node:fs/promises";
 
 const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
 const triage = JSON.parse(await readFile("sentinel-report/triage.json", "utf8"));
+const profiles = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
 const errors = [];
 if (diagnostics.mode !== "read-only-static-diagnostics") errors.push("Unexpected diagnostics mode.");
 if (diagnostics.repositories_diagnosed !== diagnostics.repositories.length) errors.push("Repository count does not match result array.");
 if (diagnostics.repositories_with_errors !== diagnostics.repositories.filter(r => r.diagnostic_error).length) errors.push("Diagnostic error count mismatch.");
 if (diagnostics.findings_total !== diagnostics.repositories.reduce((n, r) => n + (r.findings?.length || 0), 0)) errors.push("Finding total mismatch.");
 const names = diagnostics.repositories.map(r => r.name);
+if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
+if (profiles.profiles.some(p => !names.includes(p.name))) errors.push("Profile contains a project absent from diagnostics.");
+if (new Set(profiles.profiles.map(p => p.name)).size !== profiles.profiles.length) errors.push("Duplicate project profiles.");
+if (triage.projects.some(p => !profiles.profiles.some(profile => profile.name === p.name))) errors.push("Triage project is missing a profile.");
 if (new Set(names).size !== names.length) errors.push("Duplicate repository names.");
 if (names.includes("SENTINEL--PRIME")) errors.push("Sentinel must not diagnose itself as a monitored project.");
 for (const repo of diagnostics.repositories) {
@@ -22,4 +27,4 @@ if (errors.length) {
   console.error(errors.join("\\n"));
   process.exit(1);
 }
-console.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${triage.projects.length} triage profiles.`);
+console.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${profiles.profiles.length} project profiles, ${triage.projects.length} triage entries.`);
