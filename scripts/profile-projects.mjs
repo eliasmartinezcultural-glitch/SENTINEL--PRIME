@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
 const policyConfig = JSON.parse(await readFile("config/sentinel.json", "utf8"));
 const owner = diagnostics.owner;
+const priorityProjects = new Map((policyConfig.priority_projects || []).map(project => [project.repository, project]));
 const token = process.env.SENTINEL_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
 if (!token) throw new Error("Missing SENTINEL_GITHUB_TOKEN.");
 const headers = {
@@ -105,6 +106,7 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
     : packageDescription ? "medium"
     : purposeExcerpt.length >= 120 ? "low" : "very-low";
   const stack = classify(repo);
+  const priorityProject = priorityProjects.get(repo.name) || null;
   const deployWorkflow = (repo.workflow_files || []).filter(path => /deploy|pages|publish|release|hosting/i.test(path));
   const deploymentEvidence = [];
   if (repo.homepage) deploymentEvidence.push(repo.homepage.includes(".github.io") ? "GitHub Pages homepage URL" : "repository homepage URL");
@@ -144,7 +146,12 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
     workflow_files: repo.workflow_files || [],
     deployment_hypothesis: deploymentEvidence.length ? "deployment-signals-detected" : "deployment-not-detected",
     deployment_evidence: deploymentEvidence,
-    homepage: repo.homepage,
+    homepage: priorityProject?.public_url || repo.homepage,
+    priority: priorityProject?.priority || "standard",
+    priority_reason: priorityProject?.purpose || null,
+    monitoring_scope: priorityProject?.monitoring_scope || [],
+    monitoring_autonomy: priorityProject?.autonomy || "standard-read-only-policy",
+    expected_initiatives: priorityProject?.expected_initiatives || null,
     license: repo.license,
     default_branch: repo.default_branch,
     language_signal: repo.language,

@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
+import { posix as pathPosix } from "node:path";
 
 const owner = process.env.SENTINEL_OWNER || "eliasmartinezcultural-glitch";
 const token = process.env.SENTINEL_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
@@ -53,6 +54,64 @@ function htmlChecks(path, source) {
   if (!/<main(?:\s|>)/i.test(source)) checks.push({ code: "MAIN_LANDMARK_MISSING", severity: "low", file: path, detail: "No se detectó una región main; verificar estructura semántica." });
   return checks;
 }
+
+function staticReferenceChecks(htmlPath, source, repositoryPaths) {
+  const known = new Set(repositoryPaths);
+  const ids = new Set([...source.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]));
+  const baseMatch = source.match(/<base\b[^>]*href\s*=\s*["']([^"']+)["']/i);
+  const baseHref = baseMatch?.[1]?.trim() || "";
+  const externalBase = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(baseHref);
+  const basePathname = baseHref.split(/[?#]/)[0];
+  const baseTarget = baseHref && !externalBase
+    ? pathPosix.normalize(pathPosix.join(pathPosix.dirname(htmlPath), basePathname))
+    : "";
+  const baseDirectory = baseHref && !externalBase
+    ? (basePathname.endsWith("/") ? baseTarget : pathPosix.dirname(baseTarget))
+    : pathPosix.dirname(htmlPath);
+  const references = [];
+  const tags = [...source.matchAll(/<(?:a|area|link|script|img|source|video|audio|iframe|object|embed)\b[^>]*>/gi)].map(match => match[0]);
+  for (const tag of tags) {
+    const tagName = (tag.match(/^<([a-z]+)/i)?.[1] || "").toLowerCase();
+    const attrs = tag.matchAll(/\b(href|src|poster|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
+    for (const attr of attrs) {
+      const attribute = attr[1].toLowerCase();
+      const raw = (attr[2] ?? attr[3] ?? attr[4] ?? "").trim();
+      if (!raw || /^(?:[a-z][a-z0-9+.-]*:|\/\/|data:|blob:|javascript:|mailto:|tel:|sms:|#)/i.test(raw)) {
+        if (raw.startsWith("#") && raw.length > 1 && !ids.has(decodeURIComponentSafe(raw.slice(1)))) {
+          references.push({ source: htmlPath, tag: tagName, attribute, target: raw, status: "missing-fragment" });
+        }
+        continue;
+      }
+      if (externalBase && !raw.startsWith("/")) continue;
+      if (raw.startsWith("{") || raw.includes("{{") || raw.includes("${")) continue;
+      let pathname;
+      try { pathname = decodeURIComponent(raw.split(/[?#]/)[0]); } catch { continue; }
+      if (!pathname) continue;
+      const rootRelative = pathname.startsWith("/");
+      let resolved = pathPosix.normalize(rootRelative ? pathname.slice(1) : pathPosix.join(baseDirectory, pathname));
+      if (resolved === ".") resolved = "";
+      const candidates = [resolved];
+      if (resolved && resolved.endsWith("/")) candidates.push(resolved + "index.html", resolved + "index.htm");
+      else if (resolved && !pathPosix.extname(resolved)) candidates.push(resolved + "/index.html", resolved + "/index.htm");
+      const exists = candidates.some(candidate => known.has(candidate));
+      if (!exists) references.push({ source: htmlPath, tag: tagName, attribute, target: raw, resolved, status: "missing-file" });
+    }
+  }
+  const missing = references.filter(item => item.status.startsWith("missing"));
+  return {
+    html_file: htmlPath,
+    elements_inspected: tags.length,
+    missing_count: missing.length,
+    missing: missing.slice(0, 50),
+    truncated: missing.length > 50,
+    mode: "static-tree-resolution-no-network-no-execution"
+  };
+}
+
+function decodeURIComponentSafe(value) {
+  try { return decodeURIComponent(value); } catch { return value; }
+}
+
 
 const discovered = [];
 for (let page = 1; ; page++) {
@@ -111,6 +170,7 @@ const results = await mapLimit(targets, 4, async repo => {
   }
 
   const inspectedHtml = [];
+  const referenceChecks = [];
   for (const path of htmlFiles) {
     try {
       const file = await github(`/repos/${owner}/${repo.name}/contents/${path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(repo.default_branch)}`);
@@ -121,6 +181,9 @@ const results = await mapLimit(targets, 4, async repo => {
       }
       inspectedHtml.push({ file: path, status: "inspected", bytes: Buffer.byteLength(source) });
       findings.push(...htmlChecks(path, source));
+      const referenceCheck = staticReferenceChecks(path, source, paths);
+      referenceChecks.push(referenceCheck);
+      if (referenceCheck.missing_count) findings.push({ code: "HTML_LOCAL_REFERENCE_MISSING", severity: "medium", file: path, count: referenceCheck.missing_count, detail: `${referenceCheck.missing_count} referencia(s) local(es) no resuelta(s) en el árbol del repositorio.` });
     } catch (error) {
       inspectedHtml.push({ file: path, status: "error", error: error.message });
     }
@@ -134,7 +197,7 @@ const results = await mapLimit(targets, 4, async repo => {
     ...base, file_count: paths.length, root_file_count: rootNames.length,
     root_files: rootNames.slice(0, 80), important_paths: importantPaths,
     workflow_files: workflows, has_readme: Boolean(readme), readme_path: readme || null, html_files_found: htmlFiles.length,
-    html_files_inspected: inspectedHtml, configs, package_scripts: packageScripts, package_metadata: packageMetadata,
+    html_files_inspected: inspectedHtml, html_reference_checks: referenceChecks, configs, package_scripts: packageScripts, package_metadata: packageMetadata,
     findings, finding_counts: severityCount,
     diagnostic_scope: "repository tree, selected configuration and up to four HTML files; static heuristic checks only",
     tree_truncated: Boolean(treeData.truncated)
@@ -149,6 +212,7 @@ const summary = {
   mode: "read-only-static-diagnostics",
   limitations: [
     "No application is executed or built.",
+    "Local HTML href/src/poster/data references are checked against the repository tree; this is static path resolution, not browser navigation or HTTP validation.",
     "No dependency installation, browser test, visual regression or live-site check is performed.",
     "HTML checks are heuristic and require human verification.",
     "A missing test/config pattern is not proof that the project has no tests."

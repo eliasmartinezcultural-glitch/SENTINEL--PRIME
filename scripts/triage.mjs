@@ -7,6 +7,7 @@ const weight = { high: 100, medium: 50, low: 15, info: 0 };
 const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(repo => {
   const findings = repo.findings || [];
   const profile = profileByName.get(repo.name) || null;
+  const priority = profile?.priority || "standard";
   const actionable = findings.filter(item => ["high", "medium", "low"].includes(item.severity));
   const signals = {
     missing_readme: findings.some(item => item.code === "README_MISSING"),
@@ -29,6 +30,7 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
     + (signals.ci_not_detected ? 2 : 0)
     + (signals.tests_not_detected ? 2 : 0);
   const nextActions = [];
+  if (priority === "high") nextActions.push("Priority project: perform project-specific integrity review and public deployment checks before proposing any change.");
   if (profile?.boundary_review === "manual-review-required") nextActions.push("Review documented project-boundary references with the owner before proposing any change.");
   if (signals.missing_readme) nextActions.push("Document purpose, audience, setup, operating status and maintenance owner.");
   if (actionable.length) nextActions.push("Manually verify each medium/low/high signal before changing source files.");
@@ -36,7 +38,7 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
   if (signals.tests_not_detected) nextActions.push("Identify one critical user journey and define a proportionate smoke test; do not add a generic test framework blindly.");
   if (!nextActions.length) nextActions.push("No static action is indicated; proceed to project-specific profile and runtime validation.");
   return {
-    name: repo.name, url: repo.url, archived: repo.archived,
+    name: repo.name, url: repo.url, archived: repo.archived, priority, priority_reason: profile?.priority_reason || null, monitoring_scope: profile?.monitoring_scope || [],
     declared_purpose: profile?.description || profile?.purpose_excerpt || null,
     purpose_source: profile?.purpose_source || "not-profiled",
     purpose_confidence: profile?.purpose_confidence || "very-low",
@@ -56,7 +58,7 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
     next_actions: repo.archived ? ["Archived repository: observe only; no automated change proposal."] : nextActions,
     caveat: "Architecture and maturity are hypotheses from repository metadata, not a runtime assessment."
   };
-}).sort((a, b) => b.triage_score - a.triage_score || a.name.localeCompare(b.name));
+}).sort((a, b) => (a.priority === "high" ? 0 : 1) - (b.priority === "high" ? 0 : 1) || b.triage_score - a.triage_score || a.name.localeCompare(b.name));
 
 const summary = {
   generated_at: new Date().toISOString(),
@@ -72,7 +74,7 @@ const summary = {
   projects
 };
 await writeFile("sentinel-report/triage.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = projects.map(p => `| [${p.name}](${p.url}) | ${(p.declared_purpose || "Not documented").replaceAll("|", "/").slice(0, 90)} | ${p.stack_hypothesis} | ${p.purpose_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.boundary_review} | ${p.next_actions[0]} |`).join("\n");
+const rows = projects.map(p => `| [${p.name}](${p.url}) | ${p.priority} | ${(p.declared_purpose || "Not documented").replaceAll("|", "/").slice(0, 90)} | ${p.stack_hypothesis} | ${p.purpose_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.boundary_review} | ${p.next_actions[0]} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Portfolio triage
 
 - Generated: ${summary.generated_at}
@@ -84,7 +86,7 @@ const markdown = `# SENTINEL PRIME — Portfolio triage
 
 > This is a transparent prioritization aid, not an automatic approval to modify code. Architecture labels and actions are hypotheses requiring project-owner verification.
 
-| Project | Declared purpose | Stack hypothesis | Purpose confidence | Score | Band | Boundary review | First suggested action |
+| Project | Priority | Declared purpose | Stack hypothesis | Purpose confidence | Score | Band | Boundary review | First suggested action |
 |---|---|---|---:|---|---|
 ${rows}
 

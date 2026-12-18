@@ -27,7 +27,7 @@ SENTINEL PRIME is the central control plane for discovering, understanding, audi
 
 ## Current operating stage
 
-Stages 0 and 1 are operational: inventory, read-only static diagnostics and portfolio triage. The workflow now creates project profiles, flags configured project-boundary conflicts, and generates a stack-aware runtime QA plan with explicit install and execution gates. It validates all reports before publishing artifacts. QA is planning-only: no monitored project code is executed or modified.
+Stages 0 and 1 are operational: inventory, read-only static diagnostics and portfolio triage. The workflow creates project profiles, flags configured project-boundary conflicts, and generates a stack-aware runtime QA plan with explicit install and execution gates. It validates all reports before publishing artifacts. QA is planning-only: no monitored project code is executed or modified.
 
 ## Cloud operation
 
@@ -49,8 +49,9 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 ## Repository structure
 
 - `.github/workflows/portfolio-audit.yml`: scheduled cloud inventory.
-- `.github/workflows/project-diagnostics.yml`: scheduled read-only diagnostics, profiling, triage and report validation.
-- `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks.
+- `.github/workflows/project-diagnostics.yml`: scheduled read-only diagnostics, profiling, triage, script syntax checks and report validation.
+- `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks, including static local-reference integrity against each repository tree.
+- Static reference checks resolve local HTML `href`, `src`, `poster` and `data` targets without network requests or JavaScript execution; results are heuristic and capped per file.
 - `scripts/profile-projects.mjs`: read-only purpose, stack, deployment and activity profiles.
 - `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
 - `scripts/live-smoke.mjs`: safe HTTP/HTML checks for declared public homepages.

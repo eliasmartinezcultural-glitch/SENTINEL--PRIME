@@ -71,6 +71,9 @@ function planFor(profile) {
 
   return {
     name: profile.name,
+    priority: profile.priority || "standard",
+    monitoring_scope: profile.monitoring_scope || [],
+    monitoring_autonomy: profile.monitoring_autonomy || "standard-read-only-policy",
     url: profile.url,
     archived,
     stack_hypothesis: profile.stack_hypothesis,
@@ -84,6 +87,7 @@ function planFor(profile) {
     execution_gate: executionGate,
     boundary_review: profile.boundary_review,
     live_smoke_status: liveSmokeByName.get(profile.name)?.status || (profile.homepage ? "not-checked" : "no-declared-homepage"),
+    expected_initiatives: profile.expected_initiatives || null,
     automation_status: "plan-only-not-executed"
   };
 }
@@ -107,7 +111,7 @@ const summary = {
   plans
 };
 await writeFile("sentinel-report/qa-plan.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = plans.map(p => `| [${p.name}](${p.url}) | ${p.stack_plan} | ${p.install_policy} | ${p.execution_gate} | ${p.candidate_commands.join("; ") || "None"} | `).join("\n");
+const rows = plans.map(p => `| [${p.name}](${p.url}) | ${p.priority} | ${p.stack_plan} | ${p.install_policy} | ${p.execution_gate} | ${p.candidate_commands.join("; ") || "None"} | `).join("\n");
 const markdown = `# SENTINEL PRIME — Runtime QA plan
 
 - Generated: ${summary.generated_at}
@@ -129,7 +133,7 @@ const markdown = `# SENTINEL PRIME — Runtime QA plan
 
 ## Project matrix
 
-| Project | QA plan | Install policy | Execution gate | Candidate commands |
+| Project | Priority | QA plan | Install policy | Execution gate | Candidate commands |
 |---|---|---|---|---|
 ${rows}
 
