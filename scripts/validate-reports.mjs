@@ -21,6 +21,16 @@ for (const policy of boundaryPolicies) {
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
 if (qaPlan.repositories_planned !== qaPlan.plans.length) errors.push("QA plan count mismatch.");
 if (liveSmoke.results.length > 10) errors.push("Live smoke exceeded the ten-URL safety limit.");
+for (const repo of diagnostics.repositories) {
+  if (repo.diagnostic_error) continue;
+  if (!Array.isArray(repo.html_reference_checks)) errors.push(`Missing static reference checks: ${repo.name}`);
+  for (const check of repo.html_reference_checks || []) {
+    if (!check.html_file || !Number.isInteger(check.missing_count) || check.missing_count < 0) errors.push(`Invalid reference-check summary: ${repo.name}`);
+    if (!Array.isArray(check.missing) || check.missing.length > 50) errors.push(`Invalid reference-check detail list: ${repo.name}`);
+    if (check.mode !== "static-tree-resolution-no-network-no-execution") errors.push(`Unexpected reference-check mode: ${repo.name}`);
+    if (check.missing_count < (check.missing || []).length) errors.push(`Reference-check count is smaller than its evidence list: ${repo.name}`);
+  }
+}
 for (const result of liveSmoke.results) {
   const profile = profiles.profiles.find(p => p.name === result.name);
   if (!profile || profile.visibility !== "public" || profile.homepage !== result.url) errors.push(`Live smoke target is not a declared public homepage: ${result.name}`);
@@ -46,4 +56,4 @@ if (errors.length) {
   console.error(errors.join("\\n"));
   process.exit(1);
 }
-console.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${profiles.profiles.length} profiles, ${triage.projects.length} triage entries, ${qaPlan.plans.length} QA plans.`);
+const referenceChecksTotal = diagnostics.repositories.reduce((n, repo) => n + (repo.html_reference_checks || []).length, 0);\nconsole.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${referenceChecksTotal} HTML reference checks, ${profiles.profiles.length} profiles, ${triage.projects.length} triage entries, ${qaPlan.plans.length} QA plans.`);
