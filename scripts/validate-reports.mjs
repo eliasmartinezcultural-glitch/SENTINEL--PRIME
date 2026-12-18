@@ -4,6 +4,7 @@ const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json"
 const triage = JSON.parse(await readFile("sentinel-report/triage.json", "utf8"));
 const profiles = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
 const qaPlan = JSON.parse(await readFile("sentinel-report/qa-plan.json", "utf8"));
+const liveSmoke = JSON.parse(await readFile("sentinel-report/live-smoke.json", "utf8"));
 const errors = [];
 if (diagnostics.mode !== "read-only-static-diagnostics") errors.push("Unexpected diagnostics mode.");
 if (diagnostics.repositories_diagnosed !== diagnostics.repositories.length) errors.push("Repository count does not match result array.");
@@ -19,6 +20,12 @@ for (const policy of boundaryPolicies) {
 }
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
 if (qaPlan.repositories_planned !== qaPlan.plans.length) errors.push("QA plan count mismatch.");
+if (liveSmoke.results.length > 10) errors.push("Live smoke exceeded the ten-URL safety limit.");
+for (const result of liveSmoke.results) {
+  const profile = profiles.profiles.find(p => p.name === result.name);
+  if (!profile || profile.visibility !== "public" || profile.homepage !== result.url) errors.push(`Live smoke target is not a declared public homepage: ${result.name}`);
+  if (!["passed", "needs-review", "request-error", "invalid-url", "skipped-archived", "skipped-unsafe-or-non-https", "skipped-over-size-limit"].includes(result.status)) errors.push(`Unknown live smoke status: ${result.status}`);
+}
 if (qaPlan.plans.some(p => !profiles.profiles.some(profile => profile.name === p.name))) errors.push("QA plan contains a project absent from profiles.");
 if (qaPlan.plans.some(p => p.archived && (p.candidate_commands.length || p.execution_gate !== "blocked-archived"))) errors.push("Archived project has executable QA commands.");
 if (qaPlan.plans.some(p => p.automation_status !== "plan-only-not-executed")) errors.push("QA plan incorrectly marks project execution.");
