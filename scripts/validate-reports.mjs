@@ -21,6 +21,13 @@ for (const policy of boundaryPolicies) {
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
 if (qaPlan.repositories_planned !== qaPlan.plans.length) errors.push("QA plan count mismatch.");
 if (liveSmoke.results.length > 10) errors.push("Live smoke exceeded the ten-URL safety limit.");
+const priorityConfig = JSON.parse(await readFile("config/sentinel.json", "utf8"));
+for (const priority of priorityConfig.priority_projects || []) {
+  const profile = profiles.profiles.find(item => item.name === priority.repository);
+  if (!profile) errors.push(`Configured priority project missing from profiles: ${priority.repository}`);
+  if (profile && profile.homepage !== priority.public_url) errors.push(`Priority homepage override mismatch: ${priority.repository}`);
+  if (!Number.isInteger(priority.expected_initiatives) || priority.expected_initiatives < 1) errors.push(`Invalid expected initiative count: ${priority.repository}`);
+}
 for (const repo of diagnostics.repositories) {
   if (repo.diagnostic_error) continue;
   if (!Array.isArray(repo.html_reference_checks)) errors.push(`Missing static reference checks: ${repo.name}`);
