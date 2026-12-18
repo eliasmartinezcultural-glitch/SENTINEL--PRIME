@@ -9,6 +9,13 @@ if (diagnostics.repositories_diagnosed !== diagnostics.repositories.length) erro
 if (diagnostics.repositories_with_errors !== diagnostics.repositories.filter(r => r.diagnostic_error).length) errors.push("Diagnostic error count mismatch.");
 if (diagnostics.findings_total !== diagnostics.repositories.reduce((n, r) => n + (r.findings?.length || 0), 0)) errors.push("Finding total mismatch.");
 const names = diagnostics.repositories.map(r => r.name);
+const boundaryPolicies = JSON.parse(await readFile("config/sentinel.json", "utf8")).project_boundaries || [];
+for (const policy of boundaryPolicies) {
+  const profile = profiles.profiles.find(p => p.name === policy.repository);
+  if (!profile) errors.push(`Missing required boundary profile: ${policy.repository}`);
+  if (profile && !profile.boundary_review) errors.push(`Missing boundary review status: ${policy.repository}`);
+  if (profile?.boundary_review === "manual-review-required" && !profile.boundary_matches?.length) errors.push(`Boundary review has no evidence: ${policy.repository}`);
+}
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
 if (profiles.profiles.some(p => !names.includes(p.name))) errors.push("Profile contains a project absent from diagnostics.");
 if (new Set(profiles.profiles.map(p => p.name)).size !== profiles.profiles.length) errors.push("Duplicate project profiles.");
