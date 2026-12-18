@@ -72,7 +72,7 @@ const summary = {
   projects
 };
 await writeFile("sentinel-report/triage.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = projects.map(p => `| [${p.name}](${p.url}) | ${(p.declared_purpose || "Not documented").replaceAll("|", "/").slice(0, 90)} | ${p.stack_hypothesis} | ${p.purpose_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.next_actions[0]} |`).join("\n");
+const rows = projects.map(p => `| [${p.name}](${p.url}) | ${(p.declared_purpose || "Not documented").replaceAll("|", "/").slice(0, 90)} | ${p.stack_hypothesis} | ${p.purpose_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.boundary_review} | ${p.next_actions[0]} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Portfolio triage
 
 - Generated: ${summary.generated_at}
