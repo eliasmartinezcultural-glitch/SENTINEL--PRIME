@@ -18,11 +18,12 @@ SENTINEL PRIME is the engineering control plane, not a generic chatbot and not a
 ## Autonomy ladder
 
 - **Stage 0 — Inventory:** read-only discovery and reporting. Implemented and manually verified.
-- **Stage 1 — Static diagnostics and triage:** repository-tree, manifests, bounded HTML heuristics, README-derived project profiles, technology/deployment hypotheses and report-integrity checks. Implemented; first triage/profile execution is pending after the latest code expansion. Build/test, browser, deployed-link and full accessibility checks are not yet implemented.
-- **Stage 2 — Runtime quality assurance:** stack-specific build/test checks, link validation and mobile/desktop smoke tests in isolated cloud runners, initially read-only.
-- **Stage 3 — Assisted engineering:** generate small isolated-branch changes and draft pull requests with evidence and rollback instructions.
-- **Stage 4 — Guarded autonomy:** merge only low-risk changes when all required checks pass and each repository explicitly opts in.
-- **Stage 5 — Product creation:** create new sites/tools in separate repositories after a documented need, owner, audience, hosting plan, privacy review and maintenance plan are verified.
+- **Stage 1 — Static diagnostics and triage:** repository-tree, manifests, bounded HTML heuristics, README-derived project profiles, technology/deployment hypotheses, project-boundary signals and report-integrity checks. Implemented and successfully executed across 62 repositories.
+- **Stage 2 — Runtime QA planning:** classify each repository and propose proportionate stack-specific checks, install policies and execution gates. Planning report implemented; no monitored project code is executed yet.
+- **Stage 3 — Runtime quality assurance:** run approved build/test checks, link validation and mobile/desktop smoke tests in isolated cloud runners.
+- **Stage 4 — Assisted engineering:** generate small isolated-branch changes and draft pull requests with evidence and rollback instructions.
+- **Stage 5 — Guarded autonomy:** merge only low-risk changes when all required checks pass and each repository explicitly opts in.
+- **Stage 6 — Product creation:** create new sites/tools in separate repositories after a documented need, owner, audience, hosting plan, privacy review and maintenance plan are verified.
 
 ## Non-regression model
 
