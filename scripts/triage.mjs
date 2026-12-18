@@ -29,6 +29,7 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
     + (signals.ci_not_detected ? 2 : 0)
     + (signals.tests_not_detected ? 2 : 0);
   const nextActions = [];
+  if (profile?.boundary_review === "manual-review-required") nextActions.push("Review documented project-boundary references with the owner before proposing any change.");
   if (signals.missing_readme) nextActions.push("Document purpose, audience, setup, operating status and maintenance owner.");
   if (actionable.length) nextActions.push("Manually verify each medium/low/high signal before changing source files.");
   if (signals.ci_not_detected) nextActions.push("After the project profile is verified, consider a minimal read-only or build-only CI check.");
@@ -43,6 +44,8 @@ const projects = input.repositories.filter(repo => !repo.diagnostic_error).map(r
     technology_evidence: profile?.technology_evidence || [],
     deployment_hypothesis: profile?.deployment_hypothesis || "not-profiled",
     activity_signal: profile?.activity_signal || "unknown",
+    boundary_review: profile?.boundary_review || "not-configured",
+    boundary_matches: profile?.boundary_matches || [],
     language_signal: repo.language, architecture_hypothesis: architecture,
     profile_confidence: profileConfidence, file_count: repo.file_count,
     html_files_inspected: (repo.html_files_inspected || []).filter(file => file.status === "inspected").length,
@@ -81,7 +84,7 @@ const markdown = `# SENTINEL PRIME — Portfolio triage
 
 > This is a transparent prioritization aid, not an automatic approval to modify code. Architecture labels and actions are hypotheses requiring project-owner verification.
 
-| Project | Declared purpose | Stack hypothesis | Purpose confidence | Score | Band | First suggested action |
+| Project | Declared purpose | Stack hypothesis | Purpose confidence | Score | Band | Boundary review | First suggested action |
 |---|---|---|---:|---|---|
 ${rows}
 
