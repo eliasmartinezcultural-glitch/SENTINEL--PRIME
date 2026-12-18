@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";\nimport { posix as pathPosix } from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { posix as pathPosix } from "node:path";
 
 const owner = process.env.SENTINEL_OWNER || "eliasmartinezcultural-glitch";
 const token = process.env.SENTINEL_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
