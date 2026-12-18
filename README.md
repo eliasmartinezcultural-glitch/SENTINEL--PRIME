@@ -27,7 +27,7 @@ SENTINEL PRIME is the central control plane for discovering, understanding, audi
 
 ## Current operating stage
 
-Stages 0 and 1 are operational: inventory, read-only static diagnostics and portfolio triage. The workflow now creates a project profile from repository metadata, README content, technology manifests, key paths, workflow names and activity signals. It validates the reports before publishing artifacts. All monitored repositories remain read-only.
+Stages 0 and 1 are operational: inventory, read-only static diagnostics and portfolio triage. The workflow now creates project profiles, flags configured project-boundary conflicts, and generates a stack-aware runtime QA plan with explicit install and execution gates. It validates all reports before publishing artifacts. QA is planning-only: no monitored project code is executed or modified.
 
 ## Cloud operation
 
@@ -53,7 +53,7 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 - `scripts/diagnose.mjs`: repository metadata, source-tree and HTML heuristic checks.
 - `scripts/profile-projects.mjs`: read-only purpose, stack, deployment and activity profiles.
 - `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
-- `scripts/validate-reports.mjs`: report integrity and safety gates.
+- `scripts/qa-plan.mjs`: stack-aware QA plan; does not execute monitored code.\n- `scripts/validate-reports.mjs`: report integrity and safety gates.
 - `docs/DIAGNOSTICS.md`: diagnostic scope and limitations.
 - `docs/PROFILES.md`: project profile model and confidence rules.
 - `docs/TRIAGE.md`: priority scoring and interpretation.
