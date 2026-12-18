@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
 const triage = JSON.parse(await readFile("sentinel-report/triage.json", "utf8"));
 const profiles = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
+const qaPlan = JSON.parse(await readFile("sentinel-report/qa-plan.json", "utf8"));
 const errors = [];
 if (diagnostics.mode !== "read-only-static-diagnostics") errors.push("Unexpected diagnostics mode.");
 if (diagnostics.repositories_diagnosed !== diagnostics.repositories.length) errors.push("Repository count does not match result array.");
@@ -17,6 +18,10 @@ for (const policy of boundaryPolicies) {
   if (profile?.boundary_review === "manual-review-required" && !profile.boundary_matches?.length) errors.push(`Boundary review has no evidence: ${policy.repository}`);
 }
 if (profiles.repositories_profiled !== profiles.profiles.length) errors.push("Project profile count mismatch.");
+if (qaPlan.repositories_planned !== qaPlan.plans.length) errors.push("QA plan count mismatch.");
+if (qaPlan.plans.some(p => !profiles.profiles.some(profile => profile.name === p.name))) errors.push("QA plan contains a project absent from profiles.");
+if (qaPlan.plans.some(p => p.archived && (p.candidate_commands.length || p.execution_gate !== "blocked-archived"))) errors.push("Archived project has executable QA commands.");
+if (qaPlan.plans.some(p => p.automation_status !== "plan-only-not-executed")) errors.push("QA plan incorrectly marks project execution.");
 if (profiles.profiles.some(p => !names.includes(p.name))) errors.push("Profile contains a project absent from diagnostics.");
 if (new Set(profiles.profiles.map(p => p.name)).size !== profiles.profiles.length) errors.push("Duplicate project profiles.");
 if (triage.projects.some(p => !profiles.profiles.some(profile => profile.name === p.name))) errors.push("Triage project is missing a profile.");
@@ -34,4 +39,4 @@ if (errors.length) {
   console.error(errors.join("\\n"));
   process.exit(1);
 }
-console.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${profiles.profiles.length} project profiles, ${triage.projects.length} triage entries.`);
+console.log(`Report validation passed: ${diagnostics.repositories_diagnosed} repositories, ${diagnostics.findings_total} findings, ${profiles.profiles.length} profiles, ${triage.projects.length} triage entries, ${qaPlan.plans.length} QA plans.`);
