@@ -33,3 +33,8 @@ These confidence labels describe evidence availability, not correctness. A READM
 ## Next use
 
 Profiles will guide a separate, stack-specific runtime QA plan. Sentinel should first validate build commands and core user journeys on a small pilot set, then expand only after the checks prove reliable.
+
+
+## Explicit project-boundary rules
+
+Sentinel reads `config/sentinel.json` for repository-specific independence rules. When a monitored README or description contains a configured forbidden reference, the profile reports `manual-review-required`. This is a keyword signal, not an automatic judgment about intent. Sentinel does not edit the monitored repository. A boundary warning must be reviewed by the owner before any assisted engineering proposal.
