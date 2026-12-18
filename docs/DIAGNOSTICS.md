@@ -24,4 +24,8 @@ GitHub → Actions → Project diagnostics → Run workflow. The workflow uses t
 - No automatic fixes, branches, pull requests or deployments.
 - Archived repositories are marked and must not be changed automatically.
 - If coverage is partial or an API request fails, the report records the error instead of claiming success.
-\n\n## Report integrity\n\nAfter diagnostics, the workflow builds `triage.json` and `triage.md`, then validates repository counts, finding totals, severity values, duplicate names, Sentinel self-exclusion, and archived-project safeguards. The workflow uploads artifacts only if validation passes.\n
+\n\n## Project profiles
+
+The workflow reads repository descriptions, README files, package metadata, key source/configuration paths and deployment workflow names to create `profiles.json` and `profiles.md`. These are evidence summaries and hypotheses; they do not certify purpose, deployment or runtime health. The profiler is read-only and uses the same restricted token.
+
+## Report integrity\n\nAfter diagnostics, the workflow builds `triage.json` and `triage.md`, then validates repository counts, finding totals, severity values, duplicate names, Sentinel self-exclusion, and archived-project safeguards. The workflow uploads artifacts only if validation passes.\n
