@@ -2,6 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const profiles = JSON.parse(await readFile("sentinel-report/profiles.json", "utf8"));
 const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
+const liveSmoke = JSON.parse(await readFile("sentinel-report/live-smoke.json", "utf8"));
+const liveSmokeByName = new Map(liveSmoke.results.map(result => [result.name, result]));
 const diagnosticByName = new Map(diagnostics.repositories.map(repo => [repo.name, repo]));
 
 function planFor(profile) {
@@ -81,6 +83,7 @@ function planFor(profile) {
     checks,
     execution_gate: executionGate,
     boundary_review: profile.boundary_review,
+    live_smoke_status: liveSmokeByName.get(profile.name)?.status || (profile.homepage ? "not-checked" : "no-declared-homepage"),
     automation_status: "plan-only-not-executed"
   };
 }
