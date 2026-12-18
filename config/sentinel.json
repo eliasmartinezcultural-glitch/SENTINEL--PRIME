@@ -51,5 +51,23 @@
       "policy": "No technical, visual, institutional or conceptual connection to Ocarina or Multiverso Ocarina. Sentinel may monitor the repository without linking its identity or products.",
       "enforcement": "Read-only documentation signal; flag for human review, never auto-edit."
     }
+  ],
+  "priority_projects": [
+    {
+      "repository": "MULTIVERSO-OCARINA",
+      "priority": "high",
+      "public_url": "https://eliasmartinezcultural-glitch.github.io/MULTIVERSO-OCARINA/",
+      "purpose": "Portal cultural, educativo, comunicacional, creativo y tecnológico que reúne nueve iniciativas independientes.",
+      "expected_initiatives": 9,
+      "monitoring_scope": [
+        "repository-structure",
+        "static-html-integrity",
+        "local-resource-references",
+        "public-homepage-http",
+        "github-actions-workflows"
+      ],
+      "autonomy": "read-only-until-explicit-project-approval",
+      "boundary_policy": "Monitor and improve Sentinel's understanding of this repository only. Never merge initiatives or modify their independent repositories automatically."
+    }
   ]
 }
