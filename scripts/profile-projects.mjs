@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const diagnostics = JSON.parse(await readFile("sentinel-report/diagnostics.json", "utf8"));
+const policyConfig = JSON.parse(await readFile("config/sentinel.json", "utf8"));
 const owner = diagnostics.owner;
 const token = process.env.SENTINEL_GITHUB_TOKEN || process.env.GITHUB_TOKEN || "";
 if (!token) throw new Error("Missing SENTINEL_GITHUB_TOKEN.");
@@ -94,6 +95,10 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
     } else readmeStatus = "not-found";
   }
   const purposeExcerpt = cleanReadme(readmeText);
+  const boundaryPolicy = (policyConfig.project_boundaries || []).find(rule => rule.repository === repo.name) || null;
+  const boundaryText = [repo.description, repo.package_metadata?.description, readmeText].filter(Boolean).join("\\n").toLowerCase();
+  const boundaryMatches = boundaryPolicy ? boundaryPolicy.forbidden_references.filter(term => boundaryText.includes(term.toLowerCase())) : [];
+  const boundaryReview = !boundaryPolicy ? "not-configured" : boundaryMatches.length ? "manual-review-required" : "no-keyword-conflict-detected";
   const packageDescription = repo.package_metadata?.description || null;
   const repositoryDescription = repo.description || null;
   const purposeConfidence = repositoryDescription ? "medium"
@@ -127,6 +132,9 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
     purpose_confidence: purposeConfidence,
     purpose_excerpt: purposeExcerpt || null,
     readme_status: readmeStatus,
+    boundary_policy: boundaryPolicy?.policy || null,
+    boundary_review: boundaryReview,
+    boundary_matches: boundaryMatches,
     stack_hypothesis: stack.type, stack_confidence: stack.confidence,
     technology_evidence: stack.technology_evidence,
     package_scripts: repo.package_scripts || [],
