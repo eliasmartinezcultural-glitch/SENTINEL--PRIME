@@ -69,7 +69,7 @@ const summary = {
   projects
 };
 await writeFile("sentinel-report/triage.json", JSON.stringify(summary, null, 2) + "\n");
-const rows = projects.map(p => `| [${p.name}](${p.url}) | ${p.architecture_hypothesis} | ${p.profile_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.next_actions[0]} |`).join("\n");
+const rows = projects.map(p => `| [${p.name}](${p.url}) | ${(p.declared_purpose || "Not documented").replace(/\\|/g, "/").slice(0, 90)} | ${p.stack_hypothesis} | ${p.purpose_confidence} | ${p.triage_score} | ${p.triage_band} | ${p.next_actions[0]} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Portfolio triage
 
 - Generated: ${summary.generated_at}
@@ -81,7 +81,7 @@ const markdown = `# SENTINEL PRIME — Portfolio triage
 
 > This is a transparent prioritization aid, not an automatic approval to modify code. Architecture labels and actions are hypotheses requiring project-owner verification.
 
-| Project | Architecture hypothesis | Confidence | Score | Band | First suggested action |
+| Project | Declared purpose | Stack hypothesis | Purpose confidence | Score | Band | First suggested action |
 |---|---|---|---:|---|---|
 ${rows}
 
