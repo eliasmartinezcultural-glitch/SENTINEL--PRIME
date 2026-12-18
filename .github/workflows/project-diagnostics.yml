@@ -1,6 +1,11 @@
 name: Project diagnostics
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/project-diagnostics.yml'
   workflow_dispatch:
   schedule:
     - cron: "41 4 * * *"
