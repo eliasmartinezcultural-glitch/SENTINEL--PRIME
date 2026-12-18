@@ -17,7 +17,7 @@ async function github(path) {
 }
 function decode(file) {
   if (!file?.content || file.encoding !== "base64") return "";
-  return Buffer.from(file.content.replace(/\\n/g, ""), "base64").toString("utf8");
+  return Buffer.from(file.content.replace(/\n/g, ""), "base64").toString("utf8");
 }
 const results = [];
 for (const target of config.priority_projects || []) {
@@ -28,9 +28,9 @@ for (const target of config.priority_projects || []) {
   const index = decode(indexFile);
   const readmeFile = await github(`/repos/${owner}/${target.repository}/readme`);
   const readme = decode(readmeFile);
-  const roomButtons = [...index.matchAll(/data-room-open\\s*=\\s*["'][^"']+["']/gi)].length;
+  const roomButtons = [...index.matchAll(/data-room-open\s*=\s*["'][^"']+["']/gi)].length;
   const version = index.match(/<meta[^>]+name=["']application-version["'][^>]+content=["']([^"']+)/i)?.[1] || null;
-  const workflowFiles = paths.filter(path => path.startsWith(".github/workflows/") && /\\.ya?ml$/i.test(path));
+  const workflowFiles = paths.filter(path => path.startsWith(".github/workflows/") && /\.ya?ml$/i.test(path));
   const checks = [
     { name: "repository_exists_and_not_archived", pass: !repo.archived, detail: repo.archived ? "Repository is archived." : "Repository is active." },
     { name: "root_index_exists", pass: paths.includes("index.html"), detail: paths.includes("index.html") ? "index.html exists." : "Root index missing." },
@@ -56,8 +56,8 @@ const summary = {
   mode: "read-only-priority-project-integrity", results
 };
 await mkdir("sentinel-report", { recursive: true });
-await writeFile("sentinel-report/priority-projects.json", JSON.stringify(summary, null, 2) + "\\n");
-const rows = results.map(result => `| [${result.repository}](${result.repository_url}) | ${result.application_version || "—"} | ${result.initiative_controls_found}/${result.expected_initiatives} | ${result.status} | ${result.checks.filter(check => !check.pass).map(check => check.name).join(", ") || "—"} |`).join("\\n");
+await writeFile("sentinel-report/priority-projects.json", JSON.stringify(summary, null, 2) + "\n");
+const rows = results.map(result => `| [${result.repository}](${result.repository_url}) | ${result.application_version || "—"} | ${result.initiative_controls_found}/${result.expected_initiatives} | ${result.status} | ${result.checks.filter(check => !check.pass).map(check => check.name).join(", ") || "—"} |`).join("\n");
 const markdown = `# SENTINEL PRIME — Priority project integrity
 
 - Generated: ${summary.generated_at}
