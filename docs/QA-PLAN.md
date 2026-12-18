@@ -12,6 +12,10 @@ SENTINEL generates a project-specific QA plan from the read-only repository prof
 - Archived projects receive no executable commands.
 - Projects with boundary warnings require owner review before assisted engineering.
 
+## Public homepage smoke checks
+
+The workflow performs a basic HTTP/HTML check only for up to ten explicitly declared HTTPS homepages on public repositories. It follows a small number of redirects after revalidating each destination, rejects local/private targets, and sends no credentials. It checks response status, HTML content type, title, viewport, language, main landmark and image-alt presence. It does not execute JavaScript or use a browser.
+
 ## Execution boundary
 
 This stage is planning-only. Build and test scripts execute repository-controlled code and must run in isolated cloud runners with explicit limits. The first runtime QA pilot must be approved and verified before broadening execution across the portfolio.
