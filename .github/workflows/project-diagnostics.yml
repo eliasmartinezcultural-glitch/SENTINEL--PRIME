@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Diagnose owned repositories
+      - name: Syntax-check Sentinel scripts\n        run: |\n          node --check scripts/diagnose.mjs\n          node --check scripts/profile-projects.mjs\n          node --check scripts/triage.mjs\n          node --check scripts/live-smoke.mjs\n          node --check scripts/qa-plan.mjs\n          node --check scripts/validate-reports.mjs\n\n      - name: Diagnose owned repositories
         env:
           SENTINEL_OWNER: eliasmartinezcultural-glitch
           SENTINEL_GITHUB_TOKEN: ${{ secrets.SENTINEL_GITHUB_TOKEN }}
