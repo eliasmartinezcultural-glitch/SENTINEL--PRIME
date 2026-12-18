@@ -55,7 +55,7 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 - `scripts/triage.mjs`: evidence-based prioritization enriched with project profiles.
 - `scripts/qa-plan.mjs`: stack-aware QA plan; does not execute monitored code.\n- `scripts/validate-reports.mjs`: report integrity and safety gates.
 - `docs/DIAGNOSTICS.md`: diagnostic scope and limitations.
-- `docs/PROFILES.md`: project profile model and confidence rules.
+- `docs/PROFILES.md`: project profile model and confidence rules.\n- `docs/QA-PLAN.md`: stack-aware QA planning and execution safeguards.
 - `docs/TRIAGE.md`: priority scoring and interpretation.
 - `scripts/audit.mjs`: read-only GitHub portfolio scanner.
 - `config/sentinel.json`: owner, scope and operating guardrails.
@@ -65,4 +65,4 @@ Sentinel's opportunity research should prioritize the real territory and its peo
 
 ## Status
 
-**Stages 0–1 — read-only inventory, static diagnostics, project profiles and portfolio triage.** No monitored repository is modified; no automated fixes or deployments are enabled.
+**Stages 0–2 — read-only inventory, diagnostics, project profiles, triage and QA planning.** Runtime commands remain proposals; no monitored project code is executed or modified.
