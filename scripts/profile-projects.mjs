@@ -102,9 +102,12 @@ const profiles = await mapLimit(diagnostics.repositories.filter(r => !r.diagnost
   const stack = classify(repo);
   const deployWorkflow = (repo.workflow_files || []).filter(path => /deploy|pages|publish|release|hosting/i.test(path));
   const deploymentEvidence = [];
-  if (repo.homepage) deploymentEvidence.push("repository homepage URL");
+  if (repo.homepage) deploymentEvidence.push(repo.homepage.includes(".github.io") ? "GitHub Pages homepage URL" : "repository homepage URL");
   if (repo.important_paths?.some(path => /^CNAME$/i.test(path))) deploymentEvidence.push("CNAME file");
   if (repo.important_paths?.some(path => /^_config\.yml$/i.test(path))) deploymentEvidence.push("Jekyll configuration");
+  if (repo.important_paths?.some(path => /^vercel\.json$/i.test(path))) deploymentEvidence.push("Vercel configuration");
+  if (repo.important_paths?.some(path => /^netlify\.toml$/i.test(path))) deploymentEvidence.push("Netlify configuration");
+  if (repo.important_paths?.some(path => /^wrangler\.toml$/i.test(path))) deploymentEvidence.push("Cloudflare Wrangler configuration");
   if (deployWorkflow.length) deploymentEvidence.push("deployment-related workflow filename");
   if (repo.important_paths?.some(path => /^index\.html$/i.test(path))) deploymentEvidence.push("root index.html");
   let activity = "unknown";
